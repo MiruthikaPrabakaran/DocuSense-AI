@@ -1,0 +1,5 @@
+# Phase 1: Lightweight Data Processing, Classical ML & Testing
+numpy>=1.26,<3.0
+pandas>=2.2,<3.0
+scikit-learn>=1.5,<2.0
+pytest>=8.0,<9.0
