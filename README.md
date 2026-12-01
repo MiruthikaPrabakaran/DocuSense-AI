@@ -1,97 +1,115 @@
 # DocuSense AI
 
-DocuSense AI is a planned intelligent document classification, metadata extraction, and personal document vault application featuring smart digital document cards and grounded Retrieval-Augmented Generation (**"Ask My Documents"**).
+DocuSense AI is an intelligent document classification, metadata extraction, and personal document vault application featuring smart digital document cards and grounded Retrieval-Augmented Generation (**"Ask My Documents"**).
 
-> **Disclaimer:** DocuSense AI is an independent portfolio and educational project. It does **not** integrate with DigiLocker or any government system, and it does **not** perform legal or official document authenticity verification. User-reviewed cards will be labeled **"Confirmed by You"**.
-
----
-
-## Current Project Status
-
-- **Phase 0 (Current):** Repository structure, `.gitignore`, and Python 3.12 environment setup via `uv`.
-- **Implementation Status:** No application modules, ML models, OCR pipelines, RAG components, database schemas, or frontend screens are implemented yet. All features listed below describe the **planned** architecture.
+> **Disclaimer:** DocuSense AI is an independent portfolio and educational project. It does **not** integrate with DigiLocker or any government system, and it does **not** perform legal or official document authenticity verification. User-reviewed cards are labeled **"Confirmed by You"**.
 
 ---
 
-## Planned Features
+## Project Status (Day 1 Milestone Completed)
 
-- **Document Ingestion & OCR (Planned):** Support PDF, JPG, JPEG, PNG, and TXT files using PyMuPDF for digital PDFs and Tesseract OCR for scanned PDFs/images while preserving page numbers.
-- **Document Classification (Planned):** Classify documents into *Identity & KYC*, *Banking & Finance*, *Land & Legal / Property*, *Personal Documents*, and *Spam / Junk* by implementing and comparing:
-  - Classical ML baselines (TF-IDF + Logistic Regression, SVM, Decision Tree, LDA)
-  - Custom PyTorch neural network
-  - Fine-tuned Hugging Face DistilBERT
-- **Metadata Extraction & Smart Cards (Planned):** Regex and date-parsing extractors to populate draft Smart Document Cards with masked sensitive identifiers, expiry tracking, and human-in-the-loop review.
-- **Ask My Documents — Modular RAG (Planned):** PyTorch-backed Sentence Transformers (`all-MiniLM-L6-v2`), local FAISS retrieval with strict user-level access control, calibrated evidence validation with explicit abstention, and configurable local Hugging Face answer generation with source-page citations.
-- **Glassmorphism Frontend (Planned):** React + Tailwind CSS single-page application with persistent sidebar navigation, dashboard, vault, upload review, smart search, RAG chat, activity log, and settings.
+### Implemented (Day 1)
+- **Dataset Research & Manifest:** Audited public document benchmarks (RVL-CDIP, CORD, FUNSD, SROIE, CUAD, DocLayNet, Enron-Spam, Open Resumes) in [docs/dataset_research.md](docs/dataset_research.md) and documented provenance/checksums in [data/MANIFEST.md](data/MANIFEST.md).
+- **Synthetic Fictional Corpus (`data/synthetic/`):** Deterministic (`seed=42`) generator across **40 structurally distinct template families** (8 per category: `4 train / 2 val / 2 test`), controlled OCR noise, zero real PII, and unmistakable synthetic placeholders (`+91-XXXXX-XXXXX`, `SYNTH0000000`, `XXXX-XXXX-XXXX`, `XXXX-XXXX-0000`, `SYNTH-DOC-000001`).
+- **Preprocessing & Validation (`ml/preprocessing.py`, `ml/validate_dataset.py`):** Unicode `NFKC` normalization, pre-split exact SHA-256 + near-duplicate detection, strict template-family split isolation (`450 train / 150 val / 150 test`), and automated PII/leakage auditing.
+- **Classical ML Baseline (`ml/train_classical.py`, `ml/predict.py`, `ml/evaluate.py`):** TF-IDF + Logistic Regression trained on `train`, tuned via validation Macro F1 on `val`, persisted locally under `models/` (git-ignored), and evaluated on held-out `test_synthetic.jsonl` with saved metrics in `results/`.
+- **Glassmorphism React Frontend (`frontend/`):** Responsive React + Vite + Tailwind CSS SPA featuring dark-navy frosted-glass design across five interactive demo screens:
+  - **Dashboard** (stats, category breakdown, expiry alerts, recent uploads, activity feed)
+  - **Document Vault** (grid/list toggle, filename/ID search, category & status filters, sorting, masked identifiers, detail preview modal, "Confirmed by You" review, delete confirmation)
+  - **Upload Documents** (drag-and-drop PDF/JPG/JPEG/PNG/TXT validation, size limits, simulated transfer progress with explicit Day 2 backend notice)
+  - **Ask My Documents (Demo)** (chat UI, vault vs. single-document scope selector, suggested prompts, source-page citations, grounded abstention demo)
+  - **Expiry Tracker** (Valid, Expiring Soon, Expired, and Needs Review status tracking, filtering, and sorting)
+- **Automated Python Tests (`tests/`):** Pytest coverage for dataset generation, PII safety, deduplication, split isolation, and Logistic Regression training/inference/evaluation.
+
+### Planned Roadmap (Day 2)
+- **Additional ML / DL / Transformer Models:** SVM, Decision Tree, LDA (with TruncatedSVD), custom PyTorch neural network, and fine-tuned Hugging Face DistilBERT with unified cross-model comparison.
+- **Document Processing & OCR:** PyMuPDF digital PDF extraction, Tesseract OCR for scanned PDFs/images, and regex/date metadata extractors (`document_processing/`).
+- **Backend & Persistence:** FastAPI modular monolith (`backend/app/`), JWT authentication, private auth-gated file storage, and PostgreSQL integration.
+- **Production RAG ("Ask My Documents"):** Modular `rag/` package using PyTorch Sentence Transformers (`all-MiniLM-L6-v2`), local FAISS index with user-level isolation, calibrated evidence validation, and benchmarked local Hugging Face answer generation.
+- **Containerization:** Docker & Docker Compose packaging after full-stack local verification.
 
 ---
 
-## Planned Architecture
-
-All major domain modules live at the repository root and communicate cleanly within a modular monolith:
+## Current Architecture & Folder Structure
 
 ```text
 DocuSense AI/
-├── frontend/              # Planned React + Tailwind CSS SPA
-├── backend/
-│   └── app/               # Planned FastAPI modular monolith (routers, services, ORM, auth)
-├── document_processing/   # Planned root module: PyMuPDF, Tesseract OCR, regex/date extractors
-├── ml/                    # Planned root module: training scripts, evaluation, unified inference
-├── rag/                   # Planned root module: chunker, PyTorch embedder, FAISS retriever, validator, generator
-├── data/                  # Dataset manifest, synthetic generator scripts, git-ignored raw/processed/generated data
-├── models/                # Saved ML/DL checkpoints (git-ignored)
-├── storage/               # Private uploaded files and local FAISS index (git-ignored)
-└── tests/                 # Planned unit and integration tests
-```
-
-Data flow (planned):
-
-```text
-React Frontend (frontend/)
-        │ REST API (JWT Auth)
-        ▼
-FastAPI Backend (backend/app/)
-   ├──► document_processing/   (text extraction, OCR, metadata parsing)
-   ├──► ml/                    (loads models/ for classification inference)
-   ├──► rag/                   (chunks, embeds, searches storage/vector_indexes/, generates grounded answers)
-   ├──► storage/uploads/       (private auth-gated document files)
-   └──► PostgreSQL             (users, documents, smart cards, chunks, activity logs)
+├── frontend/                  # Implemented (Day 1): React + Vite + Tailwind CSS glassmorphism SPA
+│   └── src/
+│       ├── components/        # GlassCard, Badges, DocumentCard, DocumentDetailModal, DeleteConfirmModal
+│       ├── data/mockData.js   # Fictional sample vault records & demo RAG responses
+│       ├── layouts/           # AppLayout with collapsible sidebar & mobile drawer
+│       ├── pages/             # Dashboard, DocumentVault, UploadDocuments, AskDocuments, ExpiryTracker
+│       └── services/api.js    # REST service stubs for Day 2 FastAPI integration
+├── data/
+│   ├── MANIFEST.md            # Source registry, split counts, SHA-256 digests & limitations
+│   ├── synthetic/             # 40 template families & deterministic corpus generator
+│   │   ├── generated/         # (git-ignored) synthetic_smoke.jsonl, synthetic_corpus_v1.jsonl
+│   └── processed/             # (git-ignored) train.jsonl, val.jsonl, test_synthetic.jsonl
+├── ml/                        # Implemented (Day 1): preprocessing, validation, TF-IDF + LogReg, predict, evaluate
+├── results/                   # Saved evaluation metrics (logistic_regression_eval.json, report.md)
+├── models/                    # Saved .joblib model & vectorizer artifacts (git-ignored)
+├── docs/dataset_research.md   # Public dataset audit & synthetic corpus design
+├── tests/                     # Automated pytest suite
+├── backend/app/               # Planned (Day 2): FastAPI modular monolith
+├── document_processing/       # Planned (Day 2): PyMuPDF, Tesseract OCR, regex/date extractors
+├── rag/                       # Planned (Day 2): Chunking, embeddings, FAISS retrieval, grounded QA
+├── storage/                   # Planned (Day 2): Private uploads & local FAISS index (git-ignored)
+├── requirements.txt           # Day 1 Python dependencies (numpy, pandas, scikit-learn, pytest)
+└── .gitignore
 ```
 
 ---
 
-## Prerequisites
+## Technology Stack
 
-- **Python:** 3.12 (managed via [`uv`](https://docs.astral.sh/uv/))
-- **Node.js & npm:** Node.js LTS (verified with `v26.14.0` / `npm 11.21.3`)
-- **Tesseract OCR:** Required in the OCR phase for scanned PDFs and image files
-- **PostgreSQL:** Required in the backend phase for metadata, smart cards, chunks, and activity persistence
-- **Git:** Version control (`2.56.0`)
+- **Day 1 Active:** Python 3.12 (`uv`), Scikit-learn, NumPy, Pandas, Pytest, React.js, Vite, Tailwind CSS, React Router, Lucide React, Git.
+- **Day 2 Planned:** PyTorch, Hugging Face Transformers (DistilBERT), Sentence Transformers (`all-MiniLM-L6-v2`), FAISS (`faiss-cpu`), PyMuPDF, Tesseract OCR, FastAPI, PostgreSQL, Docker.
 
 ---
 
-## Local Setup (Phase 0)
+## Setup & Usage Commands
 
-1. **Create the Python 3.12 virtual environment with `uv`:**
-   ```powershell
-   uv python pin 3.12
-   uv venv --python 3.12
-   ```
+### 1. Python Environment Setup (No `Activate.ps1` Required)
+```powershell
+uv python pin 3.12
+uv venv --python 3.12
+uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
+```
 
-2. **Run Python commands without activating `Activate.ps1`:**
-   Use `uv run` (recommended):
-   ```powershell
-   uv run python --version
-   ```
-   Or invoke the virtual environment interpreter directly:
-   ```powershell
-   .\.venv\Scripts\python.exe --version
-   ```
+### 2. Synthetic Dataset Generation, Preprocessing & Validation
+```powershell
+# Generate 750-document synthetic corpus (seed=42)
+.\.venv\Scripts\python.exe -m data.synthetic.generate_corpus --mode full --seed 42
 
-3. **Verify Node.js & npm:**
-   ```powershell
-   node --version
-   npm --version
-   ```
+# Preprocess, deduplicate, and create template-disjoint splits (450 train / 150 val / 150 test)
+.\.venv\Scripts\python.exe -m ml.preprocessing --input data/synthetic/generated/synthetic_corpus_v1.jsonl --output-dir data/processed --seed 42
 
-*(Dependencies in `requirements.txt` and `frontend/package.json` will be added and documented in subsequent phases.)*
+# Validate raw and processed splits (schema, labels, duplicates, PII, template leakage)
+.\.venv\Scripts\python.exe -m ml.validate_dataset --raw data/synthetic/generated/synthetic_corpus_v1.jsonl --processed-dir data/processed
+```
+
+### 3. Logistic Regression Training, Evaluation & Inference
+```powershell
+# Train & select best TF-IDF + Logistic Regression hyperparameters on validation split
+.\.venv\Scripts\python.exe -m ml.train_classical
+
+# Evaluate on held-out synthetic test split and save metrics to results/
+.\.venv\Scripts\python.exe -m ml.evaluate
+
+# Run single-document inference
+.\.venv\Scripts\python.exe -m ml.predict --text "Aurelia National Bank monthly statement IFSC SYNTH0000000 account XXXX-XXXX-XXXX"
+```
+
+### 4. Frontend Installation & Run
+```powershell
+cd frontend
+npm install
+npm run dev       # Local dev server
+npm run build     # Production build check
+```
+
+### 5. Automated Tests
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
