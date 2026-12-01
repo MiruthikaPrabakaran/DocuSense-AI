@@ -1,0 +1,108 @@
+# =========================
+# Python & Virtual Envs
+# =========================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# =========================
+# Node.js / React Frontend
+# =========================
+node_modules/
+frontend/dist/
+frontend/build/
+frontend/.vite/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# =========================
+# Environment & Secrets
+# =========================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# =========================
+# Databases & Dumps
+# =========================
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.dump
+*.sql.gz
+
+# =========================
+# Private Uploads & Storage
+# =========================
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/vector_indexes/*
+!storage/vector_indexes/.gitkeep
+*.faiss
+*.index
+
+# =========================
+# Datasets (Raw, Processed, Synthetic Generated)
+# =========================
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/synthetic/generated/*
+!data/synthetic/generated/.gitkeep
+data/synthetic/*.csv
+data/synthetic/*.jsonl
+data/synthetic/*.json
+data/synthetic/*.parquet
+data/synthetic/*.txt
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# =========================
+# ML / DL Checkpoints & Cache
+# =========================
+models/*
+!models/.gitkeep
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.h5
+*.pkl
+*.joblib
+*.onnx
+.cache/
+huggingface_cache/
+
+# =========================
+# Logs, OS & IDEs
+# =========================
+*.log
+logs/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
