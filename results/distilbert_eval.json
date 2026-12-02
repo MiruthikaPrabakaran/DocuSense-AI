@@ -1,0 +1,111 @@
+{
+  "evaluated_at_utc": "2026-12-02T08:16:56.206766+00:00",
+  "model_version": "distilbert-finetuned-v1.0",
+  "model_type": "DistilBERT (distilbert-base-uncased)",
+  "evaluation_scope": "Synthetic Unseen-Template Test Split (does not represent real-world generalization)",
+  "test_count": 150,
+  "selected_config": {
+    "base_model": "distilbert-base-uncased",
+    "max_length": 512,
+    "batch_size": 16,
+    "lr": 3e-05,
+    "epochs": 3,
+    "best_epoch": 1
+  },
+  "train_macro_f1": 0.824,
+  "val_macro_f1": 0.7933,
+  "train_time_s": 525.3738,
+  "metrics": {
+    "accuracy": 1.0,
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "macro_f1": 1.0,
+    "weighted_precision": 1.0,
+    "weighted_recall": 1.0,
+    "weighted_f1": 1.0
+  },
+  "per_class": {
+    "Identity & KYC": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 30
+    },
+    "Banking & Finance": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 30
+    },
+    "Land & Legal / Property": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 30
+    },
+    "Personal Documents": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 30
+    },
+    "Spam / Junk": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 30
+    }
+  },
+  "confusion_matrix_labels": [
+    "Identity & KYC",
+    "Banking & Finance",
+    "Land & Legal / Property",
+    "Personal Documents",
+    "Spam / Junk"
+  ],
+  "confusion_matrix": [
+    [
+      30,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      30,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      30,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      30,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      30
+    ]
+  ],
+  "latency_ms": {
+    "batch_total_ms": 28306.113,
+    "single_doc_mean_ms": 49.806,
+    "single_doc_p95_ms": 66.613
+  },
+  "misclassified_count": 0,
+  "misclassified_samples": [],
+  "classification_report_text": "                         precision    recall  f1-score   support\n\n         Identity & KYC     1.0000    1.0000    1.0000        30\n      Banking & Finance     1.0000    1.0000    1.0000        30\nLand & Legal / Property     1.0000    1.0000    1.0000        30\n     Personal Documents     1.0000    1.0000    1.0000        30\n            Spam / Junk     1.0000    1.0000    1.0000        30\n\n               accuracy                         1.0000       150\n              macro avg     1.0000    1.0000    1.0000       150\n           weighted avg     1.0000    1.0000    1.0000       150\n"
+}

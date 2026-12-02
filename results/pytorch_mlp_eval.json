@@ -1,0 +1,235 @@
+{
+  "evaluated_at_utc": "2026-12-02T08:16:27.854967+00:00",
+  "model_version": "pytorch-embed-pool-v1.0",
+  "model_type": "PyTorch Embedding+MeanMaxPool MLP",
+  "evaluation_scope": "Synthetic Unseen-Template Test Split (does not represent real-world generalization)",
+  "test_count": 150,
+  "selected_config": {
+    "max_len": 256,
+    "embed_dim": 64,
+    "hidden_dim": 96,
+    "dropout": 0.3,
+    "batch_size": 32,
+    "lr": 0.003,
+    "epochs_ran": 9,
+    "best_epoch": 3,
+    "vocab_size": 1121
+  },
+  "train_macro_f1": 0.4982,
+  "val_macro_f1": 0.4508,
+  "train_time_s": 0.4479,
+  "metrics": {
+    "accuracy": 0.7667,
+    "macro_precision": 0.6637,
+    "macro_recall": 0.7667,
+    "macro_f1": 0.6967,
+    "weighted_precision": 0.6637,
+    "weighted_recall": 0.7667,
+    "weighted_f1": 0.6967
+  },
+  "per_class": {
+    "Identity & KYC": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 30
+    },
+    "Banking & Finance": {
+      "precision": 0.8333,
+      "recall": 1.0,
+      "f1": 0.9091,
+      "support": 30
+    },
+    "Land & Legal / Property": {
+      "precision": 0.5172,
+      "recall": 1.0,
+      "f1": 0.6818,
+      "support": 30
+    },
+    "Personal Documents": {
+      "precision": 1.0,
+      "recall": 0.8333,
+      "f1": 0.9091,
+      "support": 30
+    },
+    "Spam / Junk": {
+      "precision": 0.9677,
+      "recall": 1.0,
+      "f1": 0.9836,
+      "support": 30
+    }
+  },
+  "confusion_matrix_labels": [
+    "Identity & KYC",
+    "Banking & Finance",
+    "Land & Legal / Property",
+    "Personal Documents",
+    "Spam / Junk"
+  ],
+  "confusion_matrix": [
+    [
+      0,
+      1,
+      28,
+      0,
+      1
+    ],
+    [
+      0,
+      30,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      30,
+      0,
+      0
+    ],
+    [
+      0,
+      5,
+      0,
+      25,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      30
+    ]
+  ],
+  "latency_ms": {
+    "batch_total_ms": 5407.584,
+    "single_doc_mean_ms": 0.475,
+    "single_doc_p95_ms": 0.503
+  },
+  "misclassified_count": 35,
+  "misclassified_samples": [
+    {
+      "doc_id": "SYNTH-DOC-000146",
+      "template_id": "kyc_address_affidavit",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000580",
+      "template_id": "pers_fictional_resume",
+      "true_category": "Personal Documents",
+      "predicted_category": "Banking & Finance"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000574",
+      "template_id": "pers_fictional_resume",
+      "true_category": "Personal Documents",
+      "predicted_category": "Banking & Finance"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000573",
+      "template_id": "pers_fictional_resume",
+      "true_category": "Personal Documents",
+      "predicted_category": "Banking & Finance"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000132",
+      "template_id": "kyc_voter_roll_extract",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000139",
+      "template_id": "kyc_address_affidavit",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000130",
+      "template_id": "kyc_voter_roll_extract",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000133",
+      "template_id": "kyc_voter_roll_extract",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Banking & Finance"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000136",
+      "template_id": "kyc_address_affidavit",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000125",
+      "template_id": "kyc_voter_roll_extract",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000135",
+      "template_id": "kyc_voter_roll_extract",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000143",
+      "template_id": "kyc_address_affidavit",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000122",
+      "template_id": "kyc_voter_roll_extract",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Spam / Junk"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000126",
+      "template_id": "kyc_voter_roll_extract",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000576",
+      "template_id": "pers_fictional_resume",
+      "true_category": "Personal Documents",
+      "predicted_category": "Banking & Finance"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000134",
+      "template_id": "kyc_voter_roll_extract",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000141",
+      "template_id": "kyc_address_affidavit",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000145",
+      "template_id": "kyc_address_affidavit",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000127",
+      "template_id": "kyc_voter_roll_extract",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    },
+    {
+      "doc_id": "SYNTH-DOC-000144",
+      "template_id": "kyc_address_affidavit",
+      "true_category": "Identity & KYC",
+      "predicted_category": "Land & Legal / Property"
+    }
+  ],
+  "classification_report_text": "                         precision    recall  f1-score   support\n\n         Identity & KYC     0.0000    0.0000    0.0000        30\n      Banking & Finance     0.8333    1.0000    0.9091        30\nLand & Legal / Property     0.5172    1.0000    0.6818        30\n     Personal Documents     1.0000    0.8333    0.9091        30\n            Spam / Junk     0.9677    1.0000    0.9836        30\n\n               accuracy                         0.7667       150\n              macro avg     0.6637    0.7667    0.6967       150\n           weighted avg     0.6637    0.7667    0.6967       150\n"
+}
