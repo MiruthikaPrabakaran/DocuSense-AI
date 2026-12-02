@@ -1,4 +1,4 @@
-"""Held-out evaluation and reporting for DocuSense AI classification models."""
+"""Held-out evaluation and cross-model comparison for DocuSense AI classifiers."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import sys
 import time
-from typing import Iterable
+from typing import Callable, Iterable
 
 import numpy as np
 from sklearn.metrics import (
@@ -19,35 +19,25 @@ from sklearn.metrics import (
 )
 
 from ml import CATEGORIES
-from ml.predict import load_classical_model
+from ml.predict import load_classical_model, predict_classical, predict_pytorch, predict_transformer
+from ml.train_classical import CLASSICAL_MODELS
 from ml.validate_dataset import load_jsonl
 
 
-def evaluate_classical_model(
+def compute_evaluation_metrics(
     test_records: list[dict],
     *,
-    models_dir: Path = Path("models"),
+    y_pred: list[int],
+    single_latencies_ms: list[float],
+    batch_ms: float,
+    model_version: str,
+    model_type: str,
+    meta: dict | None = None,
 ) -> dict:
-    """Evaluate persisted TF-IDF + Logistic Regression model on held-out test records."""
-    if not test_records:
-        raise ValueError("test_records must be non-empty.")
-
-    vectorizer, model, meta = load_classical_model(str(models_dir.resolve()))
-    x_test = [str(r["clean_text"]) for r in test_records]
+    """Compute standardized metrics, confusion matrix, and error summary."""
+    meta = meta or {}
     y_true = [int(r["label_id"]) for r in test_records]
     label_ids = list(range(len(CATEGORIES)))
-
-    batch_t0 = time.perf_counter()
-    x_vec = vectorizer.transform(x_test)
-    y_pred = model.predict(x_vec)
-    batch_ms = (time.perf_counter() - batch_t0) * 1000.0
-
-    # Measure single-document inference latency across test items
-    single_latencies_ms: list[float] = []
-    for text in x_test:
-        t0 = time.perf_counter()
-        _ = model.predict_proba(vectorizer.transform([text]))
-        single_latencies_ms.append((time.perf_counter() - t0) * 1000.0)
 
     acc = float(accuracy_score(y_true, y_pred))
     macro_p, macro_r, macro_f1, _ = precision_recall_fscore_support(
@@ -84,8 +74,8 @@ def evaluate_classical_model(
 
     return {
         "evaluated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "model_version": meta.get("model_version", "tfidf-logreg-v1.0"),
-        "model_type": meta.get("model_type", "TF-IDF + LogisticRegression"),
+        "model_version": model_version,
+        "model_type": model_type,
         "evaluation_scope": "Synthetic Unseen-Template Test Split (does not represent real-world generalization)",
         "test_count": len(test_records),
         "selected_config": meta.get("selected_config"),
@@ -117,10 +107,74 @@ def evaluate_classical_model(
     }
 
 
-def _format_markdown_report(eval_data: dict) -> str:
+def evaluate_classical_model(
+    test_records: list[dict],
+    *,
+    model_name: str = "logistic_regression",
+    models_dir: Path = Path("models"),
+) -> dict:
+    """Evaluate a persisted classical ML model on held-out test records."""
+    if not test_records:
+        raise ValueError("test_records must be non-empty.")
+
+    vectorizer, model, meta = load_classical_model(str(models_dir.resolve()), model_name)
+    x_test = [str(r["clean_text"]) for r in test_records]
+
+    batch_t0 = time.perf_counter()
+    x_vec = vectorizer.transform(x_test)
+    y_pred = [int(c) for c in model.predict(x_vec)]
+    batch_ms = (time.perf_counter() - batch_t0) * 1000.0
+
+    single_latencies_ms: list[float] = []
+    for text in x_test:
+        res = predict_classical(text, model_name=model_name, models_dir=models_dir)
+        single_latencies_ms.append(float(res["latency_ms"]))
+
+    return compute_evaluation_metrics(
+        test_records,
+        y_pred=y_pred,
+        single_latencies_ms=single_latencies_ms,
+        batch_ms=batch_ms,
+        model_version=str(meta.get("model_version", f"{model_name}-v1.0")),
+        model_type=str(meta.get("model_type", model_name)),
+        meta=meta,
+    )
+
+
+def evaluate_predictor(
+    test_records: list[dict],
+    *,
+    predict_fn: Callable[[str], dict],
+    meta: dict,
+) -> dict:
+    """Evaluate any single-document prediction callable (PyTorch / DistilBERT)."""
+    if not test_records:
+        raise ValueError("test_records must be non-empty.")
+
+    y_pred: list[int] = []
+    single_latencies_ms: list[float] = []
+    t_start = time.perf_counter()
+    for rec in test_records:
+        pred = predict_fn(str(rec["clean_text"]))
+        y_pred.append(int(pred["label_id"]))
+        single_latencies_ms.append(float(pred["latency_ms"]))
+    batch_ms = (time.perf_counter() - t_start) * 1000.0
+
+    return compute_evaluation_metrics(
+        test_records,
+        y_pred=y_pred,
+        single_latencies_ms=single_latencies_ms,
+        batch_ms=batch_ms,
+        model_version=str(meta.get("model_version", "unknown")),
+        model_type=str(meta.get("model_type", "unknown")),
+        meta=meta,
+    )
+
+
+def _format_markdown_report(eval_data: dict, title: str) -> str:
     m = eval_data["metrics"]
     lines = [
-        "# Logistic Regression Evaluation Report (Held-Out Synthetic Unseen Templates)",
+        f"# {title}",
         "",
         f"- **Model:** `{eval_data['model_version']}` ({eval_data['model_type']})",
         f"- **Evaluated At (UTC):** `{eval_data['evaluated_at_utc']}`",
@@ -162,19 +216,60 @@ def _format_markdown_report(eval_data: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def save_evaluation_results(eval_data: dict, results_dir: Path) -> tuple[Path, Path]:
+def save_evaluation_results(
+    eval_data: dict,
+    results_dir: Path,
+    *,
+    stem: str = "logistic_regression",
+    title: str = "Logistic Regression Evaluation Report (Held-Out Synthetic Unseen Templates)",
+) -> tuple[Path, Path]:
     """Save JSON metrics and Markdown summary report under `results/`."""
     results_dir.mkdir(parents=True, exist_ok=True)
-    json_path = results_dir / "logistic_regression_eval.json"
-    md_path = results_dir / "logistic_regression_report.md"
+    json_path = results_dir / f"{stem}_eval.json"
+    md_path = results_dir / f"{stem}_report.md"
 
     json_path.write_text(json.dumps(eval_data, indent=2), encoding="utf-8")
-    md_path.write_text(_format_markdown_report(eval_data), encoding="utf-8")
+    md_path.write_text(_format_markdown_report(eval_data, title), encoding="utf-8")
+    return json_path, md_path
+
+
+def build_comparison_report(evaluations: list[dict], results_dir: Path) -> tuple[Path, Path]:
+    """Write a unified comparison table across all evaluated models."""
+    results_dir.mkdir(parents=True, exist_ok=True)
+    json_path = results_dir / "model_comparison.json"
+    md_path = results_dir / "model_comparison.md"
+
+    json_path.write_text(json.dumps({"models": evaluations}, indent=2), encoding="utf-8")
+
+    lines = [
+        "# DocuSense AI — Model Evaluation Comparison",
+        "",
+        "> **Evaluation Scope:** Held-out synthetic unseen-template test split (`150` docs). "
+        "Does **not** imply real-world generalization without real-document evaluation.",
+        "",
+        "| Model | Train Macro F1 | Val Macro F1 | Test Accuracy | Test Macro F1 | Macro Prec | Macro Rec | Train Time (s) | Mean Latency (ms) |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    for ev in evaluations:
+        m = ev["metrics"]
+        lines.append(
+            f"| {ev['model_type']} (`{ev['model_version']}`) | "
+            f"`{ev.get('train_macro_f1')}` | `{ev.get('val_macro_f1')}` | "
+            f"`{m['accuracy']:.4f}` | `{m['macro_f1']:.4f}` | "
+            f"`{m['macro_precision']:.4f}` | `{m['macro_recall']:.4f}` | "
+            f"`{ev.get('train_time_s')}` | `{ev['latency_ms']['single_doc_mean_ms']}` |"
+        )
+    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return json_path, md_path
 
 
 def _main(argv: Iterable[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Evaluate saved classical classifier on test split.")
+    parser = argparse.ArgumentParser(description="Evaluate saved classifiers on test split.")
+    parser.add_argument(
+        "--model",
+        choices=(*CLASSICAL_MODELS, "pytorch", "distilbert", "all_classical", "all"),
+        default="logistic_regression",
+    )
     parser.add_argument(
         "--test-file",
         type=Path,
@@ -186,14 +281,67 @@ def _main(argv: Iterable[str] | None = None) -> int:
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     test_records = load_jsonl(args.test_file)
-    eval_data = evaluate_classical_model(test_records, models_dir=args.models_dir)
-    json_path, md_path = save_evaluation_results(eval_data, args.results_dir)
+    evaluated: list[dict] = []
 
-    print(eval_data["classification_report_text"])
-    print("Confusion Matrix:")
-    for row in eval_data["confusion_matrix"]:
-        print(" ", row)
-    print(f"Saved evaluation results -> {json_path} and {md_path}")
+    if args.model in (*CLASSICAL_MODELS, "all_classical", "all"):
+        classical_targets = (
+            CLASSICAL_MODELS if args.model in ("all_classical", "all") else (args.model,)
+        )
+        for name in classical_targets:
+            ev = evaluate_classical_model(
+                test_records, model_name=name, models_dir=args.models_dir
+            )
+            save_evaluation_results(
+                ev,
+                args.results_dir,
+                stem=name,
+                title=f"{ev['model_type']} Evaluation Report (Held-Out Synthetic Unseen Templates)",
+            )
+            evaluated.append(ev)
+            print(f"=== {ev['model_type']} ===")
+            print(ev["classification_report_text"])
+
+    if args.model in ("pytorch", "all"):
+        meta_path = args.models_dir / "pytorch_mlp_meta.json"
+        if meta_path.exists():
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            ev = evaluate_predictor(
+                test_records,
+                predict_fn=lambda t: predict_pytorch(t, models_dir=args.models_dir),
+                meta=meta,
+            )
+            save_evaluation_results(
+                ev,
+                args.results_dir,
+                stem="pytorch_mlp",
+                title="PyTorch Neural Network Evaluation Report (Held-Out Synthetic Unseen Templates)",
+            )
+            evaluated.append(ev)
+            print(f"=== {ev['model_type']} ===")
+            print(ev["classification_report_text"])
+
+    if args.model in ("distilbert", "all"):
+        meta_path = args.models_dir / "distilbert_meta.json"
+        if meta_path.exists():
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            ev = evaluate_predictor(
+                test_records,
+                predict_fn=lambda t: predict_transformer(t, models_dir=args.models_dir),
+                meta=meta,
+            )
+            save_evaluation_results(
+                ev,
+                args.results_dir,
+                stem="distilbert",
+                title="DistilBERT Evaluation Report (Held-Out Synthetic Unseen Templates)",
+            )
+            evaluated.append(ev)
+            print(f"=== {ev['model_type']} ===")
+            print(ev["classification_report_text"])
+
+    if len(evaluated) > 1:
+        json_cmp, md_cmp = build_comparison_report(evaluated, args.results_dir)
+        print(f"Saved model comparison -> {json_cmp} and {md_cmp}")
     return 0
 
 
