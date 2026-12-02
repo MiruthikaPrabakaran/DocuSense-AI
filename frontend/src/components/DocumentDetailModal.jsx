@@ -1,9 +1,12 @@
-import { BadgeCheck, FileText, X } from "lucide-react";
+import { BadgeCheck, ExternalLink, FileText, X } from "lucide-react";
+import { getPrivateDocumentFileUrl } from "../services/api";
 import { CategoryBadge, ConfirmedBadge, StatusBadge } from "./Badges";
 import GlassCard from "./GlassCard";
 
 export default function DocumentDetailModal({ doc, onClose, onConfirmReview }) {
   if (!doc) return null;
+
+  const displayText = doc.extractedText || doc.previewExcerpt;
 
   return (
     <div
@@ -26,6 +29,7 @@ export default function DocumentDetailModal({ doc, onClose, onConfirmReview }) {
             <p className="inline-flex items-center gap-1.5 text-xs text-slate-400">
               <FileText className="h-3.5 w-3.5" />
               {doc.filename} • {doc.fileType} • {doc.fileSizeKb} KB • {doc.pages} page(s)
+              {doc.extractionMethod ? ` • ${doc.extractionMethod}` : ""}
             </p>
           </div>
           <button
@@ -56,7 +60,7 @@ export default function DocumentDetailModal({ doc, onClose, onConfirmReview }) {
               <span className="text-slate-200 text-right">{doc.issuingOrg}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-slate-400">Model Confidence (Demo)</span>
+              <span className="text-slate-400">Model Confidence</span>
               <span className="font-medium text-sky-200">
                 {Math.round(doc.confidence * 100)}%
               </span>
@@ -65,7 +69,7 @@ export default function DocumentDetailModal({ doc, onClose, onConfirmReview }) {
 
           <div className="rounded-xl border border-white/10 bg-slate-950/50 p-3.5 text-xs space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Dates & Extracted Fields
+              Dates &amp; Extracted Fields
             </p>
             <div className="flex justify-between gap-2">
               <span className="text-slate-400">Issue Date</span>
@@ -93,18 +97,29 @@ export default function DocumentDetailModal({ doc, onClose, onConfirmReview }) {
         <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Extracted Text Preview (Sample)
+              {doc.extractedText ? "Extracted Document Text" : "Extracted Text Preview (Sample)"}
             </span>
             <span className="text-[11px] text-slate-400">
-              Independent demo record — not government verified
+              Not government verified
             </span>
           </div>
-          <p className="font-mono text-xs leading-relaxed text-slate-200">
-            {doc.previewExcerpt}
+          <p className="max-h-48 overflow-y-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-slate-200">
+            {displayText}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-white/10 pt-3">
+          {doc.fromBackend ? (
+            <a
+              href={getPrivateDocumentFileUrl(doc.id)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-sky-200 transition hover:bg-white/10"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              Open Stored File
+            </a>
+          ) : null}
           {!doc.confirmedByUser ? (
             <button
               type="button"

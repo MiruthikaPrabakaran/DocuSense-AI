@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import {
+  AlertCircle,
   CalendarClock,
   ChevronLeft,
   ChevronRight,
   FolderLock,
   LayoutDashboard,
+  Loader2,
   Menu,
   MessageSquareText,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   UploadCloud,
@@ -22,7 +25,14 @@ const NAV_ITEMS = [
   { to: "/expiry", label: "Expiry Tracker", icon: CalendarClock },
 ];
 
-export default function AppLayout({ documentCount }) {
+export default function AppLayout({
+  documentCount,
+  backendConnected,
+  loadingBackend,
+  backendError,
+  healthInfo,
+  onRetryBackend,
+}) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -86,20 +96,39 @@ export default function AppLayout({ documentCount }) {
 
         <div className="space-y-3">
           {!collapsed ? (
-            <div className="rounded-2xl border border-indigo-400/20 bg-indigo-500/10 p-3.5 text-xs space-y-1.5">
-              <div className="flex items-center gap-1.5 font-semibold text-indigo-200">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Day 1 Frontend Preview</span>
+            <div
+              className={`rounded-2xl border p-3.5 text-xs space-y-1.5 ${
+                backendConnected
+                  ? "border-emerald-400/25 bg-emerald-500/10"
+                  : "border-indigo-400/20 bg-indigo-500/10"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1.5 font-semibold text-white">
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
+                  {backendConnected ? "FastAPI Connected" : "Local Demo Fallback"}
+                </span>
+                <button
+                  type="button"
+                  onClick={onRetryBackend}
+                  title="Refresh backend status"
+                  className="rounded-md p-1 text-slate-300 hover:bg-white/10 hover:text-white"
+                >
+                  <RefreshCw className={`h-3 w-3 ${loadingBackend ? "animate-spin" : ""}`} />
+                </button>
               </div>
               <p className="leading-relaxed text-slate-300/90">
-                Using local fictional sample data ({documentCount} cards). OCR, FastAPI &amp; RAG
-                connect on Day 2.
+                {backendConnected
+                  ? `${documentCount} vault record(s) • DB: ${healthInfo?.database_dialect} • Model: ${
+                      healthInfo?.classifier_version || "unavailable"
+                    }`
+                  : `Showing ${documentCount} fictional sample cards. Start FastAPI for live processing.`}
               </p>
             </div>
           ) : null}
           {!collapsed ? (
             <p className="px-1 text-[11px] leading-snug text-slate-500">
-              Independent project • No DigiLocker or government verification claims.
+              Independent local single-user app • Not DigiLocker or government verified.
             </p>
           ) : null}
         </div>
@@ -150,7 +179,8 @@ export default function AppLayout({ documentCount }) {
               {renderLinks(false, () => setMobileOpen(false))}
             </div>
             <p className="text-[11px] text-slate-500">
-              Day 1 Demo UI • Not DigiLocker or government verified.
+              {backendConnected ? "FastAPI Connected" : "Local Demo Fallback"} • Not DigiLocker
+              verified.
             </p>
           </aside>
         </div>
@@ -159,6 +189,27 @@ export default function AppLayout({ documentCount }) {
       {/* Main Content */}
       <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
         <div className="mx-auto max-w-7xl space-y-6">
+          {loadingBackend ? (
+            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-slate-300">
+              <Loader2 className="h-4 w-4 animate-spin text-indigo-300" />
+              <span>Connecting to DocuSense AI backend...</span>
+            </div>
+          ) : !backendConnected && backendError ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-100">
+              <span className="inline-flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-amber-300 shrink-0" />
+                Backend unreachable ({backendError}). Showing local sample vault data.
+              </span>
+              <button
+                type="button"
+                onClick={onRetryBackend}
+                className="rounded-lg border border-amber-400/35 bg-amber-500/20 px-3 py-1 font-medium text-amber-100 hover:bg-amber-500/30"
+              >
+                Retry Connection
+              </button>
+            </div>
+          ) : null}
+
           <Outlet />
         </div>
       </main>
