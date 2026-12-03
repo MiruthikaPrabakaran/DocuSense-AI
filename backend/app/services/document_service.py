@@ -17,6 +17,10 @@ from backend.app.schemas.document import (
     DocumentUpdateRequest,
 )
 from backend.app.services.ml_service import classify_document_text
+from backend.app.services.rag_service import (
+    index_uploaded_document,
+    remove_document_from_rag,
+)
 from document_processing.extractor import compute_expiry_status, extract_metadata
 from document_processing.ocr import (
     DocumentExtractionError,
@@ -152,6 +156,16 @@ def process_and_store_upload(
 
     try:
         db.add(record)
+        db.flush()
+        chunk_count = index_uploaded_document(
+            db,
+            settings=settings,
+            pages=extraction.pages,
+            document_id=doc_id,
+            owner_id=owner_id,
+            document_name=safe_name,
+            category=record.category,
+        )
         _record_activity(
             db,
             owner_id=owner_id,
@@ -161,7 +175,8 @@ def process_and_store_upload(
             category=record.category,
             detail=(
                 f"Extracted {record.page_count} page(s) via {record.extraction_method}; "
-                f"predicted {record.category} ({round(record.confidence * 100)}%)."
+                f"predicted {record.category} ({round(record.confidence * 100)}%); "
+                f"indexed {chunk_count} chunk(s)."
             ),
         )
         db.commit()
@@ -271,6 +286,12 @@ def delete_document(db: Session, *, doc: DocumentRecord, settings: Settings) -> 
     owner_id = doc.owner_id
     filename = doc.filename
 
+    remove_document_from_rag(
+        db,
+        settings=settings,
+        document_id=doc_id,
+        owner_id=owner_id,
+    )
     db.delete(doc)
     _record_activity(
         db,

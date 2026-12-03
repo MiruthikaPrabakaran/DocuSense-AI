@@ -7,8 +7,10 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.app.api.auth import router as auth_router
 from backend.app.api.classification import router as classification_router
 from backend.app.api.documents import router as documents_router
+from backend.app.api.rag import router as rag_router
 from backend.app.core.config import Settings, get_settings
 from backend.app.database.session import engine, init_db
 from backend.app.schemas.document import HealthResponse
@@ -20,6 +22,7 @@ from document_processing.ocr import is_tesseract_available
 async def lifespan(_app: FastAPI):
     settings = get_settings()
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
+    settings.faiss_index_path.parent.mkdir(parents=True, exist_ok=True)
     init_db()
     yield
 
@@ -30,8 +33,8 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=settings.app_version,
         description=(
-            "Modular monolithic backend for DocuSense AI "
-            "(local single-user development scope)."
+            "Modular monolithic backend for DocuSense AI with JWT authentication "
+            "and grounded FAISS RAG."
         ),
         lifespan=lifespan,
     )
@@ -58,8 +61,10 @@ def create_app() -> FastAPI:
             classifier_version=clf_version,
         )
 
+    app.include_router(auth_router)
     app.include_router(documents_router)
     app.include_router(classification_router)
+    app.include_router(rag_router)
     return app
 
 

@@ -1,10 +1,12 @@
-"""Classification inference and model registry routes."""
+"""Authenticated classification inference and model registry routes."""
 
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from backend.app.core.config import Settings, get_settings
+from backend.app.core.security import get_current_user
+from backend.app.models.user import UserRecord
 from backend.app.schemas.document import ClassificationRequest, ClassificationResponse
 from backend.app.services.ml_service import classify_document_text, list_model_reports
 
@@ -15,6 +17,7 @@ router = APIRouter(prefix="/api/classification", tags=["classification"])
 def classify_text(
     payload: ClassificationRequest,
     settings: Settings = Depends(get_settings),
+    _current_user: UserRecord = Depends(get_current_user),
 ) -> ClassificationResponse:
     try:
         result = classify_document_text(
@@ -32,5 +35,8 @@ def classify_text(
 
 
 @router.get("/models")
-def get_models(settings: Settings = Depends(get_settings)) -> dict:
+def get_models(
+    settings: Settings = Depends(get_settings),
+    _current_user: UserRecord = Depends(get_current_user),
+) -> dict:
     return list_model_reports(settings)

@@ -1,4 +1,4 @@
-"""Document upload, vault listing, metadata review, download, and delete routes."""
+"""Authenticated document upload, vault listing, metadata review, download, and delete routes."""
 
 from __future__ import annotations
 
@@ -9,7 +9,9 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import Settings, get_settings
+from backend.app.core.security import get_current_user
 from backend.app.database.session import get_db
+from backend.app.models.user import UserRecord
 from backend.app.schemas.document import (
     ActivityItem,
     DocumentDetail,
@@ -37,6 +39,7 @@ async def upload_document(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    current_user: UserRecord = Depends(get_current_user),
 ) -> DocumentDetail:
     content = await file.read()
     try:
@@ -44,7 +47,7 @@ async def upload_document(
             db,
             filename=file.filename or "upload.txt",
             content=content,
-            owner_id=settings.default_owner_id,
+            owner_id=current_user.id,
             settings=settings,
         )
     except ValueError as exc:
@@ -69,11 +72,11 @@ def get_documents(
     category: str | None = Query(default=None),
     status_filter: str | None = Query(default=None, alias="status"),
     db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
+    current_user: UserRecord = Depends(get_current_user),
 ) -> list[DocumentSummary]:
     return list_documents(
         db,
-        owner_id=settings.default_owner_id,
+        owner_id=current_user.id,
         search=search,
         category=category,
         status=status_filter,
@@ -84,9 +87,9 @@ def get_documents(
 def get_document_detail(
     doc_id: str,
     db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
+    current_user: UserRecord = Depends(get_current_user),
 ) -> DocumentDetail:
-    doc = get_owned_document(db, doc_id=doc_id, owner_id=settings.default_owner_id)
+    doc = get_owned_document(db, doc_id=doc_id, owner_id=current_user.id)
     if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
     return to_detail(doc)
@@ -97,9 +100,9 @@ def patch_document_metadata(
     doc_id: str,
     payload: DocumentUpdateRequest,
     db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
+    current_user: UserRecord = Depends(get_current_user),
 ) -> DocumentDetail:
-    doc = get_owned_document(db, doc_id=doc_id, owner_id=settings.default_owner_id)
+    doc = get_owned_document(db, doc_id=doc_id, owner_id=current_user.id)
     if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
     try:
@@ -113,8 +116,9 @@ def remove_document(
     doc_id: str,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    current_user: UserRecord = Depends(get_current_user),
 ) -> None:
-    doc = get_owned_document(db, doc_id=doc_id, owner_id=settings.default_owner_id)
+    doc = get_owned_document(db, doc_id=doc_id, owner_id=current_user.id)
     if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
     delete_document(db, doc=doc, settings=settings)
@@ -125,8 +129,9 @@ def download_private_document_file(
     doc_id: str,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    current_user: UserRecord = Depends(get_current_user),
 ) -> FileResponse:
-    doc = get_owned_document(db, doc_id=doc_id, owner_id=settings.default_owner_id)
+    doc = get_owned_document(db, doc_id=doc_id, owner_id=current_user.id)
     if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
 
@@ -142,6 +147,6 @@ def download_private_document_file(
 def get_activity(
     limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
+    current_user: UserRecord = Depends(get_current_user),
 ) -> list[ActivityItem]:
-    return list_recent_activity(db, owner_id=settings.default_owner_id, limit=limit)
+    return list_recent_activity(db, owner_id=current_user.id, limit=limit)
