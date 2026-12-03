@@ -11,31 +11,31 @@ import {
 
 const CATEGORY_STYLES = {
   "Identity & KYC": {
-    pill: "bg-indigo-500/15 text-indigo-200 border-indigo-400/25",
-    accent: "border-l-indigo-400/80",
-    bar: "bg-indigo-400",
+    pill: "bg-[#ECB914]/15 text-[#F6D579] border-[#ECB914]/30",
+    accent: "border-l-[#ECB914]/80",
+    bar: "bg-[#ECB914]",
     Icon: ShieldCheck,
   },
   "Banking & Finance": {
-    pill: "bg-sky-500/15 text-sky-200 border-sky-400/25",
-    accent: "border-l-sky-400/80",
-    bar: "bg-sky-400",
+    pill: "bg-[#CBB8A0]/15 text-[#E7DDD0] border-[#CBB8A0]/30",
+    accent: "border-l-[#CBB8A0]/80",
+    bar: "bg-[#CBB8A0]",
     Icon: CreditCard,
   },
   "Land & Legal / Property": {
-    pill: "bg-violet-500/15 text-violet-200 border-violet-400/25",
-    accent: "border-l-violet-400/80",
-    bar: "bg-violet-400",
+    pill: "bg-amber-700/20 text-amber-200 border-amber-500/30",
+    accent: "border-l-amber-500/80",
+    bar: "bg-amber-500",
     Icon: Landmark,
   },
   "Personal Documents": {
-    pill: "bg-teal-500/15 text-teal-200 border-teal-400/25",
-    accent: "border-l-teal-400/80",
-    bar: "bg-teal-400",
+    pill: "bg-emerald-500/15 text-emerald-200 border-emerald-400/30",
+    accent: "border-l-emerald-400/80",
+    bar: "bg-emerald-400",
     Icon: User,
   },
   "Spam / Junk": {
-    pill: "bg-rose-500/15 text-rose-200 border-rose-400/25",
+    pill: "bg-rose-500/15 text-rose-200 border-rose-400/30",
     accent: "border-l-rose-400/80",
     bar: "bg-rose-400",
     Icon: ShieldAlert,
@@ -43,19 +43,19 @@ const CATEGORY_STYLES = {
 };
 
 const STATUS_STYLES = {
-  Valid: "bg-emerald-500/15 text-emerald-300 border-emerald-400/25",
-  "Expiring Soon": "bg-amber-500/15 text-amber-300 border-amber-400/25",
-  Expired: "bg-rose-500/15 text-rose-300 border-rose-400/25",
-  "Needs Review": "bg-orange-500/15 text-orange-300 border-orange-400/25",
-  Stored: "bg-slate-400/15 text-slate-200 border-slate-400/25",
+  Valid: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
+  "Expiring Soon": "bg-[#ECB914]/15 text-[#F6D579] border-[#ECB914]/35",
+  Expired: "bg-rose-500/15 text-rose-300 border-rose-400/30",
+  "Needs Review": "bg-orange-500/15 text-orange-300 border-orange-400/30",
+  Stored: "bg-[#CBB8A0]/15 text-[#E7DDD0] border-[#CBB8A0]/25",
 };
 
 export function getCategoryMeta(category) {
   return (
     CATEGORY_STYLES[category] || {
-      pill: "bg-slate-500/15 text-slate-200 border-slate-400/25",
-      accent: "border-l-slate-400/60",
-      bar: "bg-slate-400",
+      pill: "bg-[#CBB8A0]/15 text-[#E7DDD0] border-[#CBB8A0]/25",
+      accent: "border-l-[#CBB8A0]/60",
+      bar: "bg-[#CBB8A0]",
       Icon: FileText,
     }
   );
@@ -90,7 +90,7 @@ export function StatusBadge({ status }) {
 export function ConfirmedBadge({ confirmed }) {
   if (!confirmed) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+      <span className="inline-flex items-center gap-1 rounded-full border border-[#CBB8A0]/20 bg-[#4F3D35]/40 px-2 py-0.5 text-[11px] font-medium text-[#CBB8A0]">
         Draft Preview
       </span>
     );

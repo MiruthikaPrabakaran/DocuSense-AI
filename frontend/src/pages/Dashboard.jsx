@@ -37,28 +37,28 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
       value: totalDocs,
       sub: "Documents in your vault",
       icon: FolderLock,
-      tone: "text-indigo-300 bg-indigo-500/15 border-indigo-400/25",
+      tone: "text-[#F6D579] bg-[#ECB914]/15 border-[#ECB914]/30",
     },
     {
       label: "Identity & KYC",
       value: kycCount,
       sub: "Masked IDs & forms",
       icon: ShieldCheck,
-      tone: "text-violet-300 bg-violet-500/15 border-violet-400/25",
+      tone: "text-[#E7DDD0] bg-[#CBB8A0]/15 border-[#CBB8A0]/30",
     },
     {
       label: "Banking & Finance",
       value: financeCount,
       sub: "Statements & deposits",
       icon: CreditCard,
-      tone: "text-sky-300 bg-sky-500/15 border-sky-400/25",
+      tone: "text-amber-200 bg-amber-600/15 border-amber-500/30",
     },
     {
       label: "Expiring / Attention",
       value: expiringDocs.length,
       sub: "Expiring soon or expired",
       icon: CalendarClock,
-      tone: "text-amber-300 bg-amber-500/15 border-amber-400/25",
+      tone: "text-amber-300 bg-amber-500/15 border-amber-400/30",
     },
   ];
 
@@ -68,13 +68,13 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
       <GlassCard className="p-6 sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-0.5 text-xs font-medium text-indigo-200">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#9D8108]/50 bg-[#ECB914]/12 px-3 py-0.5 text-xs font-medium text-[#F6D579]">
               Personal Intelligence Vault
             </span>
-            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-[#FBF7F0] sm:text-3xl">
               Welcome back to DocuSense AI
             </h1>
-            <p className="text-sm leading-relaxed text-slate-300">
+            <p className="text-sm leading-relaxed text-[#E7DDD0]/90">
               Organize your important documents, track expiry dates, and ask questions across your
               personal document vault with AI-powered, source-grounded answers.
             </p>
@@ -82,14 +82,14 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/upload"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ECB914] to-[#D9A40D] px-5 py-2.5 text-sm font-semibold text-[#1D1511] shadow-lg shadow-[#ECB914]/15 transition hover:brightness-105"
             >
               <UploadCloud className="h-4 w-4" />
               Quick Upload
             </Link>
             <Link
               to="/vault"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-slate-100 transition hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBB8A0]/20 bg-[#4F3D35]/35 px-4 py-2.5 text-sm font-medium text-[#FBF7F0] transition hover:border-[#F6D579]/35 hover:bg-[#4F3D35]/55"
             >
               Open Vault
               <ArrowUpRight className="h-4 w-4" />
@@ -104,9 +104,9 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
           <GlassCard key={label} hover className="p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-slate-400">{label}</p>
-                <p className="mt-2 text-3xl font-bold text-white">{value}</p>
-                <p className="mt-1 text-xs text-slate-400">{sub}</p>
+                <p className="text-xs font-medium text-[#CBB8A0]/80">{label}</p>
+                <p className="mt-2 text-3xl font-bold text-[#FBF7F0]">{value}</p>
+                <p className="mt-1 text-xs text-[#CBB8A0]/75">{sub}</p>
               </div>
               <div className={`flex h-11 w-11 items-center justify-center rounded-xl border ${tone}`}>
                 <Icon className="h-5 w-5" />
@@ -121,10 +121,10 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
         <GlassCard className="p-6 lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">Documents by Category</h2>
-              <p className="text-xs text-slate-400">Distribution across five vault classes</p>
+              <h2 className="text-base font-semibold text-[#FBF7F0]">Documents by Category</h2>
+              <p className="text-xs text-[#CBB8A0]/80">Distribution across five vault classes</p>
             </div>
-            <Link to="/vault" className="text-xs font-medium text-indigo-300 hover:text-indigo-200">
+            <Link to="/vault" className="text-xs font-medium text-[#ECB914] hover:text-[#F6D579]">
               Filter Vault →
             </Link>
           </div>
@@ -132,12 +132,12 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
             {categoryBreakdown.map(({ category, count, pct, bar }) => (
               <div key={category} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-200">{category}</span>
-                  <span className="text-slate-400">
+                  <span className="font-medium text-[#E7DDD0]">{category}</span>
+                  <span className="text-[#CBB8A0]/80">
                     {count} doc(s) • {pct}%
                   </span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#4F3D35]/45">
                   <div
                     className={`h-full rounded-full ${bar} transition-all duration-300`}
                     style={{ width: `${pct}%` }}
@@ -151,15 +151,15 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
         <GlassCard className="p-6 lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">Expiring Soon &amp; Expired</h2>
-              <p className="text-xs text-slate-400">Date-based renewal alerts</p>
+              <h2 className="text-base font-semibold text-[#FBF7F0]">Expiring Soon &amp; Expired</h2>
+              <p className="text-xs text-[#CBB8A0]/80">Date-based renewal alerts</p>
             </div>
-            <Link to="/expiry" className="text-xs font-medium text-amber-300 hover:text-amber-200">
+            <Link to="/expiry" className="text-xs font-medium text-[#ECB914] hover:text-[#F6D579]">
               View Tracker →
             </Link>
           </div>
           {expiringDocs.length === 0 ? (
-            <p className="rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-slate-400">
+            <p className="rounded-xl border border-[#CBB8A0]/15 bg-[#1B130E]/55 p-4 text-xs text-[#CBB8A0]/80">
               All tracked documents are currently valid.
             </p>
           ) : (
@@ -169,13 +169,13 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
                   key={doc.id}
                   type="button"
                   onClick={() => onPreviewDoc(doc)}
-                  className="w-full rounded-xl border border-white/10 bg-slate-950/45 p-3.5 text-left transition hover:border-amber-400/35 hover:bg-white/[0.06]"
+                  className="w-full rounded-xl border border-[#CBB8A0]/15 bg-[#1B130E]/60 p-3.5 text-left transition hover:border-[#ECB914]/40 hover:bg-[#4F3D35]/35"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm font-medium text-white">{doc.title}</span>
+                    <span className="truncate text-sm font-medium text-[#FBF7F0]">{doc.title}</span>
                     <StatusBadge status={doc.status} />
                   </div>
-                  <div className="mt-1.5 flex items-center justify-between text-xs text-slate-400">
+                  <div className="mt-1.5 flex items-center justify-between text-xs text-[#CBB8A0]/80">
                     <span>{doc.category}</span>
                     <span>Expiry: {doc.expiryDate}</span>
                   </div>
@@ -191,30 +191,30 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
         <GlassCard className="p-6 lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">Recently Added Documents</h2>
-              <p className="text-xs text-slate-400">Click any row to inspect smart card preview</p>
+              <h2 className="text-base font-semibold text-[#FBF7F0]">Recently Added Documents</h2>
+              <p className="text-xs text-[#CBB8A0]/80">Click any row to inspect smart card preview</p>
             </div>
           </div>
           {recentDocs.length === 0 ? (
-            <div className="rounded-xl border border-white/10 bg-slate-950/45 p-6 text-center text-sm text-slate-400">
+            <div className="rounded-xl border border-[#CBB8A0]/15 bg-[#1B130E]/55 p-6 text-center text-sm text-[#CBB8A0]/80">
               No documents in your vault yet. Upload your first document to get started.
             </div>
           ) : (
-            <div className="divide-y divide-white/10">
+            <div className="divide-y divide-[#CBB8A0]/15">
               {recentDocs.map((doc) => (
                 <button
                   key={doc.id}
                   type="button"
                   onClick={() => onPreviewDoc(doc)}
-                  className="flex w-full flex-col gap-2 py-3 text-left transition hover:bg-white/[0.03] px-2 rounded-lg sm:flex-row sm:items-center sm:justify-between"
+                  className="flex w-full flex-col gap-2 py-3 text-left transition hover:bg-[#4F3D35]/25 px-2 rounded-lg sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-indigo-300">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#CBB8A0]/15 bg-[#4F3D35]/40 text-[#ECB914]">
                       <FileText className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-white">{doc.title}</p>
-                      <p className="truncate text-xs text-slate-400">
+                      <p className="truncate text-sm font-medium text-[#FBF7F0]">{doc.title}</p>
+                      <p className="truncate text-xs text-[#CBB8A0]/80">
                         {doc.filename} • Uploaded {doc.uploadDate}
                       </p>
                     </div>
@@ -231,14 +231,14 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
 
         <GlassCard className="p-6 lg:col-span-5 space-y-4">
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-sky-300" />
+            <Activity className="h-4 w-4 text-[#ECB914]" />
             <div>
-              <h2 className="text-base font-semibold text-white">Recent Activity</h2>
-              <p className="text-xs text-slate-400">Audit trail &amp; user confirmations</p>
+              <h2 className="text-base font-semibold text-[#FBF7F0]">Recent Activity</h2>
+              <p className="text-xs text-[#CBB8A0]/80">Audit trail &amp; user confirmations</p>
             </div>
           </div>
           {activity.length === 0 ? (
-            <div className="rounded-xl border border-white/10 bg-slate-950/45 p-6 text-center text-sm text-slate-400">
+            <div className="rounded-xl border border-[#CBB8A0]/15 bg-[#1B130E]/55 p-6 text-center text-sm text-[#CBB8A0]/80">
               No recent activity yet.
             </div>
           ) : (
@@ -246,14 +246,14 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
               {activity.map((item) => (
                 <li
                   key={item.id}
-                  className="rounded-xl border border-white/10 bg-slate-950/45 p-3.5 space-y-1"
+                  className="rounded-xl border border-[#CBB8A0]/15 bg-[#1B130E]/60 p-3.5 space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-indigo-200">{item.action}</span>
-                    <span className="text-[11px] text-slate-400">{item.timestamp}</span>
+                    <span className="text-xs font-semibold text-[#F6D579]">{item.action}</span>
+                    <span className="text-[11px] text-[#CBB8A0]/75">{item.timestamp}</span>
                   </div>
-                  <p className="text-sm font-medium text-white">{item.documentTitle}</p>
-                  <p className="text-xs text-slate-400">{item.detail}</p>
+                  <p className="text-sm font-medium text-[#FBF7F0]">{item.documentTitle}</p>
+                  <p className="text-xs text-[#CBB8A0]/80">{item.detail}</p>
                 </li>
               ))}
             </ol>

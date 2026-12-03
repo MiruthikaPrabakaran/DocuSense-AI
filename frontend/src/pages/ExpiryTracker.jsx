@@ -58,8 +58,8 @@ export default function ExpiryTracker({ documents, onPreviewDoc, onConfirmReview
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Expiry Tracker</h1>
-        <p className="text-sm text-slate-300">
+        <h1 className="text-2xl font-bold text-[#FBF7F0]">Expiry Tracker</h1>
+        <p className="text-sm text-[#E7DDD0]/90">
           Deterministic date-based tracking for Valid, Expiring Soon, Expired, and Needs Review
           documents.
         </p>
@@ -77,12 +77,12 @@ export default function ExpiryTracker({ documents, onPreviewDoc, onConfirmReview
             <GlassCard
               hover
               className={`p-4 ${
-                statusFilter === st ? "border-indigo-400/50 bg-indigo-500/15" : ""
+                statusFilter === st ? "border-[#ECB914]/55 bg-[#ECB914]/12" : ""
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <StatusBadge status={st} />
-                <span className="text-2xl font-bold text-white">{statusCounts[st]}</span>
+                <span className="text-2xl font-bold text-[#FBF7F0]">{statusCounts[st]}</span>
               </div>
             </GlassCard>
           </button>
@@ -93,13 +93,13 @@ export default function ExpiryTracker({ documents, onPreviewDoc, onConfirmReview
       <GlassCard className="p-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-5">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#CBB8A0]/75" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search tracked documents..."
-              className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-3 text-sm text-white placeholder-slate-400 outline-none focus:border-indigo-400/60"
+              className="w-full rounded-xl border border-[#CBB8A0]/20 bg-[#1B130E]/75 py-2.5 pl-10 pr-3 text-sm text-[#FBF7F0] placeholder-[#CBB8A0]/50 outline-none focus:border-[#ECB914]/65"
             />
           </div>
           <div className="md:col-span-4 flex flex-wrap gap-1.5 items-center">
@@ -110,8 +110,8 @@ export default function ExpiryTracker({ documents, onPreviewDoc, onConfirmReview
                 onClick={() => setStatusFilter(st)}
                 className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                   statusFilter === st
-                    ? "border-indigo-400/45 bg-indigo-500/20 text-white"
-                    : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                    ? "border-[#ECB914]/45 bg-[#ECB914]/15 text-[#F6D579]"
+                    : "border-[#CBB8A0]/15 bg-[#4F3D35]/35 text-[#CBB8A0] hover:bg-[#4F3D35]/55 hover:text-[#FBF7F0]"
                 }`}
               >
                 {st}
@@ -123,7 +123,7 @@ export default function ExpiryTracker({ documents, onPreviewDoc, onConfirmReview
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value)}
               aria-label="Sort expiry records"
-              className="w-full rounded-xl border border-white/15 bg-slate-950/80 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-indigo-400/60"
+              className="w-full rounded-xl border border-[#CBB8A0]/20 bg-[#1B130E]/85 px-3 py-2.5 text-sm text-[#FBF7F0] outline-none focus:border-[#ECB914]/65"
             >
               <option value="expiry_asc">Expiry Date (Soonest)</option>
               <option value="expiry_desc">Expiry Date (Latest)</option>
@@ -136,22 +136,22 @@ export default function ExpiryTracker({ documents, onPreviewDoc, onConfirmReview
       {/* Tracked Table */}
       <GlassCard className="overflow-hidden">
         {rows.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-400">
+          <div className="p-10 text-center text-sm text-[#CBB8A0]/80">
             No documents match the selected expiry filter.
           </div>
         ) : (
-          <div className="divide-y divide-white/10">
+          <div className="divide-y divide-[#CBB8A0]/15">
             {rows.map((doc) => (
               <div
                 key={doc.id}
-                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between hover:bg-white/[0.03]"
+                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between hover:bg-[#4F3D35]/25"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-white text-sm">{doc.title}</span>
+                    <span className="font-semibold text-[#FBF7F0] text-sm">{doc.title}</span>
                     <StatusBadge status={doc.status} />
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#CBB8A0]/80">
                     <CategoryBadge category={doc.category} />
                     <span>{doc.filename}</span>
                   </div>
@@ -159,11 +159,11 @@ export default function ExpiryTracker({ documents, onPreviewDoc, onConfirmReview
 
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="text-right text-xs">
-                    <p className="inline-flex items-center gap-1 font-medium text-slate-100">
-                      <CalendarClock className="h-3.5 w-3.5 text-indigo-300" />
+                    <p className="inline-flex items-center gap-1 font-medium text-[#FBF7F0]">
+                      <CalendarClock className="h-3.5 w-3.5 text-[#ECB914]" />
                       {doc.expiryDate || "No expiry"}
                     </p>
-                    <p className="text-slate-400">{computeDaysLabel(doc.expiryDate)}</p>
+                    <p className="text-[#CBB8A0]/80">{computeDaysLabel(doc.expiryDate)}</p>
                   </div>
 
                   {doc.status === "Needs Review" && !doc.confirmedByUser ? (
@@ -180,7 +180,7 @@ export default function ExpiryTracker({ documents, onPreviewDoc, onConfirmReview
                   <button
                     type="button"
                     onClick={() => onPreviewDoc(doc)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-indigo-500/20"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#CBB8A0]/20 bg-[#4F3D35]/35 px-3 py-1.5 text-xs font-medium text-[#FBF7F0] hover:border-[#ECB914]/45 hover:bg-[#ECB914]/15 hover:text-[#F6D579]"
                   >
                     <Eye className="h-3.5 w-3.5" />
                     Inspect

@@ -110,12 +110,12 @@ export default function AskDocuments({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-white">Ask My Documents</h1>
+            <h1 className="text-2xl font-bold text-[#FBF7F0]">Ask My Documents</h1>
             <span
               className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                 liveRagActive
                   ? "border-emerald-400/35 bg-emerald-500/15 text-emerald-200"
-                  : "border-amber-400/35 bg-amber-500/15 text-amber-200"
+                  : "border-[#ECB914]/35 bg-[#ECB914]/15 text-[#F6D579]"
               }`}
             >
               {liveRagActive
@@ -125,21 +125,21 @@ export default function AskDocuments({
                   : "Backend Offline"}
             </span>
           </div>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-[#E7DDD0]/90">
             Grounded Q&amp;A interface with page-level citations and explicit abstention.
           </p>
         </div>
 
         {/* Scope Selector */}
         <div className="w-full sm:w-72">
-          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-slate-400">
+          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-[#CBB8A0]/80">
             Query Scope
           </label>
           <select
             value={scopeId}
             onChange={(e) => setScopeId(e.target.value)}
             aria-label="Document scope selector"
-            className="w-full rounded-xl border border-white/15 bg-slate-950/85 px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-400/60"
+            className="w-full rounded-xl border border-[#CBB8A0]/20 bg-[#1B130E]/85 px-3 py-2 text-sm text-[#FBF7F0] outline-none focus:border-[#ECB914]/65"
           >
             <option value="all">Entire Document Vault ({documents.length} docs)</option>
             {documents.map((doc) => (
@@ -153,9 +153,9 @@ export default function AskDocuments({
 
       {/* Mode Banner */}
       {!liveRagActive ? (
-        <GlassCard className="border-amber-400/25 bg-amber-500/10 p-3.5 text-xs text-amber-100 flex flex-wrap items-center justify-between gap-2.5">
+        <GlassCard className="border-[#ECB914]/30 bg-[#ECB914]/10 p-3.5 text-xs text-[#F6D579] flex flex-wrap items-center justify-between gap-2.5">
           <span className="inline-flex items-start gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300 mt-0.5" />
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#ECB914] mt-0.5" />
             <span>
               {backendConnected
                 ? "Sign in to query your own uploaded documents with real FAISS + Sentence Transformers RAG."
@@ -166,7 +166,7 @@ export default function AskDocuments({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="rounded-lg border border-amber-400/35 bg-amber-500/20 px-3 py-1 font-semibold text-amber-100 hover:bg-amber-500/30"
+              className="rounded-lg border border-[#ECB914]/40 bg-[#ECB914]/20 px-3 py-1 font-semibold text-[#F6D579] hover:bg-[#ECB914]/30"
             >
               Sign In
             </button>
@@ -182,9 +182,9 @@ export default function AskDocuments({
             type="button"
             disabled={loading}
             onClick={() => handleAsk(item.label)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs text-slate-200 transition hover:border-indigo-400/45 hover:bg-indigo-500/20 hover:text-white disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#CBB8A0]/20 bg-[#4F3D35]/35 px-3.5 py-1.5 text-xs text-[#E7DDD0] transition hover:border-[#ECB914]/45 hover:bg-[#ECB914]/15 hover:text-[#F6D579] disabled:opacity-50"
           >
-            <Sparkles className="h-3 w-3 text-indigo-300 shrink-0" />
+            <Sparkles className="h-3 w-3 text-[#ECB914] shrink-0" />
             <span>{item.label}</span>
           </button>
         ))}
@@ -199,7 +199,7 @@ export default function AskDocuments({
               className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
             >
               {msg.role === "assistant" ? (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/20 text-indigo-200">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#ECB914]/35 bg-[#ECB914]/15 text-[#F6D579]">
                   <Bot className="h-4 w-4" />
                 </div>
               ) : null}
@@ -207,17 +207,17 @@ export default function AskDocuments({
               <div
                 className={`max-w-2xl rounded-2xl p-4 text-sm space-y-3 ${
                   msg.role === "user"
-                    ? "bg-indigo-500/25 border border-indigo-400/35 text-white"
+                    ? "bg-[#ECB914]/18 border border-[#ECB914]/35 text-[#FBF7F0]"
                     : msg.grounded === false
-                    ? "bg-slate-950/70 border border-amber-400/30 text-slate-100"
-                    : "bg-slate-950/65 border border-white/10 text-slate-100"
+                    ? "bg-[#1B130E]/75 border border-amber-400/35 text-[#FBF7F0]"
+                    : "bg-[#1B130E]/70 border border-[#CBB8A0]/15 text-[#FBF7F0]"
                 }`}
               >
                 <p className="leading-relaxed">{msg.content}</p>
 
                 {msg.citations && msg.citations.length > 0 ? (
-                  <div className="border-t border-white/10 pt-2.5 space-y-2">
-                    <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-300">
+                  <div className="border-t border-[#CBB8A0]/15 pt-2.5 space-y-2">
+                    <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#F6D579]">
                       <BookOpen className="h-3.5 w-3.5" />
                       Source References
                     </p>
@@ -227,28 +227,28 @@ export default function AskDocuments({
                         return (
                           <div
                             key={`${cite.documentId}-${cite.page}-${idx}`}
-                            className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-xs space-y-1"
+                            className="rounded-xl border border-[#CBB8A0]/15 bg-[#4F3D35]/30 p-2.5 text-xs space-y-1"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <button
                                 type="button"
                                 onClick={() => targetDoc && onPreviewDoc(targetDoc)}
-                                className="font-semibold text-indigo-200 hover:underline text-left"
+                                className="font-semibold text-[#F6D579] hover:underline text-left"
                               >
                                 {cite.documentName}
                               </button>
                               <div className="flex items-center gap-1.5">
                                 {typeof cite.score === "number" ? (
-                                  <span className="text-[11px] text-slate-400">
+                                  <span className="text-[11px] text-[#CBB8A0]/80">
                                     sim {cite.score.toFixed(2)}
                                   </span>
                                 ) : null}
-                                <span className="rounded-md border border-sky-400/25 bg-sky-500/15 px-2 py-0.5 text-[11px] font-mono text-sky-200">
+                                <span className="rounded-md border border-[#9D8108]/45 bg-[#ECB914]/15 px-2 py-0.5 text-[11px] font-mono text-[#F6D579]">
                                   Page {cite.page}
                                 </span>
                               </div>
                             </div>
-                            <p className="text-slate-300/90 leading-relaxed">“{cite.snippet}”</p>
+                            <p className="text-[#E7DDD0]/90 leading-relaxed">“{cite.snippet}”</p>
                           </div>
                         );
                       })}
@@ -258,7 +258,7 @@ export default function AskDocuments({
               </div>
 
               {msg.role === "user" ? (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-slate-200">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#CBB8A0]/20 bg-[#4F3D35]/45 text-[#FBF7F0]">
                   <User className="h-4 w-4" />
                 </div>
               ) : null}
@@ -266,8 +266,8 @@ export default function AskDocuments({
           ))}
 
           {loading ? (
-            <div className="flex items-center gap-2 text-xs text-slate-300">
-              <Loader2 className="h-4 w-4 animate-spin text-indigo-300" />
+            <div className="flex items-center gap-2 text-xs text-[#E7DDD0]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#ECB914]" />
               <span>Searching your documents and generating grounded answer...</span>
             </div>
           ) : null}
@@ -279,19 +279,19 @@ export default function AskDocuments({
             e.preventDefault();
             handleAsk(question);
           }}
-          className="border-t border-white/10 bg-slate-950/60 p-4 flex gap-2.5"
+          className="border-t border-[#CBB8A0]/15 bg-[#1B130E]/70 p-4 flex gap-2.5"
         >
           <input
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask a question about your documents (e.g. rent, balance, expiry dates)..."
-            className="flex-1 rounded-xl border border-white/15 bg-slate-900/80 px-4 py-2.5 text-sm text-white placeholder-slate-400 outline-none focus:border-indigo-400/60"
+            className="flex-1 rounded-xl border border-[#CBB8A0]/20 bg-[#241912]/85 px-4 py-2.5 text-sm text-[#FBF7F0] placeholder-[#CBB8A0]/50 outline-none focus:border-[#ECB914]/65"
           />
           <button
             type="submit"
             disabled={!question.trim() || loading}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ECB914] px-5 py-2.5 text-sm font-semibold text-[#1D1511] transition hover:bg-[#F6D579] disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Send className="h-4 w-4" />
             Ask
