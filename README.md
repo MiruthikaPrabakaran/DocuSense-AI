@@ -1,94 +1,277 @@
 # DocuSense AI
 
-DocuSense AI is an intelligent document classification, metadata extraction, and personal document vault application featuring smart digital document cards, JWT-authenticated user isolation, grounded Retrieval-Augmented Generation (**"Ask My Documents"**), a FastAPI backend, and a glassmorphism React frontend.
+**An AI-powered personal document intelligence vault.**
 
-> **Disclaimer:** DocuSense AI is an independent portfolio and educational project. It does **not** integrate with DigiLocker or any government system, and it does **not** perform legal or official document authenticity verification. User-reviewed cards are labeled **"Confirmed by You"**.
->
-> **Evaluation Caveat:** All document-classification metrics reported in this repository are measured on a **synthetic unseen-template dataset** (`750` fictional documents, `47–124` words each) and are **not** claims of real-world accuracy.
+DocuSense AI is an intelligent document classification, metadata extraction, and personal document management application. It transforms uploaded documents into searchable digital cards, tracks expiry dates, and enables users to ask questions about their own documents through source-grounded Retrieval-Augmented Generation (RAG).
 
----
+The application combines a FastAPI backend, machine learning and deep learning classifiers, a local FAISS vector index, JWT authentication, and a glassmorphism React frontend.
 
-## Implemented Features
+## Features
 
-- **User Authentication & Document Security (`backend/app/api/auth.py`, `backend/app/core/security.py`):**
-  - Registration and login (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`) using salted `scrypt` password hashing and `HS256` JWT Bearer tokens.
-  - All document, upload, download, delete, classification, activity, and RAG endpoints require authentication and enforce strict owner-level access control (`owner_id == current_user.id`).
-  - Uploaded files are stored privately outside `frontend/` under `storage/uploads/` (git-ignored) and streamed only through authenticated endpoints.
-- **Ask My Documents — Grounded RAG (`rag/` & `backend/app/api/rag.py`):**
-  - Page-aware chunking (`rag/chunker.py`) preserving `document_id`, `owner_id`, `document_name`, and `page_number` in DB (`document_chunks`).
-  - PyTorch-backed embeddings via Sentence Transformers (`sentence-transformers/all-MiniLM-L6-v2`) in `rag/embedder.py`.
-  - Single local FAISS index (`storage/vector_indexes/docusense.faiss`) with pre-search owner/document ID scoping and lifecycle sync on upload and deletion (`rag/retriever.py`, `rag/pipeline.py`).
-  - Calibrated similarity + evidence validation (`rag/validator.py`) that explicitly abstains when evidence is insufficient.
-  - Configurable local Hugging Face answer generator (`google/flan-t5-small` with deterministic extractive fallback) returning document name and page citations.
-- **Document Processing & OCR (`document_processing/`):**
-  - Page-aware digital PDF extraction (`pymupdf`), plain-text extraction, upload validation (type/size), regex/date metadata extraction, identifier masking, and deterministic expiry status calculation.
-  - Scanned-PDF and image (`JPG`/`JPEG`/`PNG`) OCR via Tesseract (`pytesseract`) when Tesseract is installed locally, with explicit error handling when unavailable.
-- **ML & DL Document Classification (`ml/`):**
-  - Trained and evaluated TF-IDF + Logistic Regression (default backend classifier), Calibrated Linear SVM, Decision Tree, `TruncatedSVD` + LDA, custom PyTorch Embedding+MeanMaxPool MLP, and exploratory fine-tuned DistilBERT. Full synthetic test comparison in [results/model_comparison.md](results/model_comparison.md).
-- **Glassmorphism React Frontend (`frontend/`):**
-  - Auth modal (Sign In / Register), Dashboard, Document Vault (search, filters, sorting, masked IDs, preview/confirm/delete), Upload Documents, live Ask My Documents RAG chat (vault vs. single-document scope + citations), and Expiry Tracker.
+### Personal Document Vault
+- Upload PDF, TXT, and image documents.
+- Automatically extract text and classify documents.
+- Organize documents into five categories:
+  - Identity & KYC
+  - Banking & Finance
+  - Land & Legal / Property
+  - Personal Documents
+  - Spam / Junk
+- Extract relevant metadata, mask sensitive identifiers, and calculate expiry status.
+- Search, filter, sort, preview, confirm, download, and delete documents.
+- Display user-reviewed metadata as **Confirmed by You**.
 
----
+### Ask My Documents — Grounded RAG
+- Ask questions across the entire document vault or within a specific document.
+- Split extracted content into page-aware chunks.
+- Generate embeddings using Sentence Transformers.
+- Retrieve relevant content using FAISS.
+- Generate answers using a local Hugging Face model.
+- Provide document and page citations for retrieved evidence.
+- Abstain when the available evidence is insufficient.
+
+### Authentication & Security
+- User registration and login with JWT Bearer authentication.
+- Password hashing using salted `scrypt`.
+- Owner-level document access control.
+- Protected upload, download, classification, activity, and RAG endpoints.
+- Private file storage outside the frontend's public directory.
+- Document deletion synchronizes the database records and FAISS index.
+
+### Document Processing & OCR
+- Digital PDF text extraction using PyMuPDF.
+- Plain-text extraction.
+- Image and scanned-PDF OCR using Tesseract.
+- Metadata and date extraction.
+- Identifier masking and expiry-status calculation.
+- Upload type and size validation.
+
+### Machine Learning Classification
+The project implements and compares multiple classification approaches:
+
+- TF-IDF + Logistic Regression
+- Calibrated Linear SVM
+- Decision Tree
+- TF-IDF + TruncatedSVD + LDA
+- PyTorch Embedding + Mean/Max Pooling MLP
+- Fine-tuned DistilBERT
+
+The default backend classifier uses Logistic Regression. Model comparison results are available in [`results/model_comparison.md`](results/model_comparison.md).
+
+## Technology Stack
+
+| Component | Technologies |
+|---|---|
+| Frontend | React, Vite, Tailwind CSS |
+| Backend | Python, FastAPI |
+| Authentication | JWT, scrypt |
+| Database | SQLAlchemy, SQLite / PostgreSQL configuration |
+| Machine Learning | scikit-learn, PyTorch, Hugging Face Transformers |
+| Embeddings | Sentence Transformers, `all-MiniLM-L6-v2` |
+| Vector Search | FAISS |
+| Document Processing | PyMuPDF, pytesseract, Tesseract OCR |
+| RAG Generation | Hugging Face `google/flan-t5-small` |
+
+## Architecture
+
+```text
+                   React Frontend
+                         |
+                  JWT Bearer Token
+                         |
+                    FastAPI API
+                         |
+          +--------------+--------------+
+          |              |              |
+     Authentication  Document       RAG API
+          |          Processing         |
+          |              |              |
+          |        Classification   Retrieval
+          |              |              |
+          +--------------+--------------+
+                         |
+              SQLAlchemy Database
+                         |
+             +-----------+-----------+
+             |                       |
+        Document Metadata       Document Chunks
+             |                       |
+       Private File Storage     FAISS Index
+                                     |
+                              Local Embeddings
+                                     |
+                              Answer Generation
+                                     |
+                           Source/Page Citations
+```
+
+### RAG Workflow
+
+1. A user uploads a document.
+2. The backend extracts text and classifies the document.
+3. Extracted text is divided into page-aware chunks.
+4. Chunks are embedded using `sentence-transformers/all-MiniLM-L6-v2`.
+5. Embeddings are stored in a local FAISS index with document ownership metadata.
+6. When a user asks a question, retrieval is scoped to their authorized documents.
+7. Retrieved evidence is validated before answer generation.
+8. The response includes source document and page citations, or an explicit abstention when evidence is insufficient.
 
 ## Setup & Run Instructions
 
-### 1. Python Environment
+The following instructions are for Windows PowerShell.
+
+### Prerequisites
+
+- Python 3.12
+- Node.js and npm
+- Git
+- `uv` Python package manager
+
+Optional:
+- Tesseract OCR for scanned PDFs and image documents
+- PostgreSQL for local PostgreSQL-based development
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/MiruthikaPrabakaran/DocuSense-AI.git
+cd DocuSense-AI
+```
+
+### 2. Set up the Python environment
+
 ```powershell
 uv python pin 3.12
 uv venv --python 3.12
 uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
 ```
 
-### 2. Environment Configuration (`.env`)
-Copy `.env.example` to `.env` and set a strong `JWT_SECRET_KEY` (at least 32 characters):
-- **PostgreSQL (optional when installed locally):**
-  Set `DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/docusense_ai`.
-- **SQLite local fallback (default):**
-  Uses `DATABASE_URL=sqlite:///./storage/docusense_dev.db` automatically.
-- **Tesseract OCR (optional for scanned PDFs / images):**
-  Install Tesseract for Windows ([UB Mannheim releases](https://github.com/UB-Mannheim/tesseract/wiki)), add it to `PATH`, or set `TESSERACT_CMD` in `.env`.
+### 3. Configure environment variables
 
-### 3. Train Baseline Classifier (Required Before Starting Backend)
+Copy the example configuration:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edit `.env` and configure a strong `JWT_SECRET_KEY` of at least 32 characters.
+
+The application supports:
+
+- **SQLite:** Default local development database.
+- **PostgreSQL:** Optional database configuration through `DATABASE_URL`.
+
+Example PostgreSQL configuration:
+
+```env
+DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/docusense_ai
+```
+
+For scanned PDFs and images, install Tesseract OCR for Windows using the [UB Mannheim Tesseract releases](https://github.com/UB-Mannheim/tesseract/wiki). Add Tesseract to your system `PATH` or configure `TESSERACT_CMD` in `.env`.
+
+### 4. Train the baseline classifier
+
+Train the available classical models:
+
 ```powershell
 .\.venv\Scripts\python.exe -m ml.train_classical --model all
 ```
 
-### 4. Start Backend & Frontend
-**Terminal 1 — FastAPI Backend:**
+### 5. Start the backend
+
+Open a terminal in the project root:
+
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
 ```
-**Terminal 2 — React Frontend:**
+
+The backend API is available at:
+
+- API: http://127.0.0.1:8000
+- Interactive API documentation: http://127.0.0.1:8000/docs
+
+Keep this terminal running.
+
+### 6. Start the frontend
+
+Open a second terminal:
+
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-### 5. Using Authentication & Ask My Documents
-1. Open the React app (`http://localhost:5173`) and click **Sign In / Register** in the sidebar to create an account or sign in.
-2. Go to **Upload Documents** to upload a `PDF`, `TXT`, or image (`JPG`/`PNG`, requires Tesseract). Uploaded documents are automatically extracted, classified, stored privately, and chunk-indexed into FAISS.
-3. Open **Document Vault** to inspect, confirm metadata (**Confirmed by You**), download your stored file, or delete it (which also removes its DB chunks and FAISS vectors).
-4. Open **Ask My Documents**, select **Entire Document Vault** or a specific document, and ask a question to receive a grounded answer with document/page citations—or an explicit abstention if evidence is insufficient.
+Open the application at:
 
----
+http://localhost:5173
+
+## Using DocuSense AI
+
+1. Register an account and sign in.
+2. Upload a PDF, TXT, or supported image document.
+3. Review the extracted text, classification, and metadata.
+4. Open the Document Vault to search, filter, preview, confirm, download, or delete documents.
+5. Use the Expiry Tracker to view documents requiring attention.
+6. Open **Ask My Documents** and select the entire vault or a specific document.
+7. Ask a question and review the answer with its source document and page citation.
+
+For best results, ask questions that can be answered directly from the contents of your uploaded documents.
 
 ## Testing & Build Verification
 
-```powershell
-# Complete Python test suite (dataset, ML, DL, DistilBERT, OCR, auth, RAG, FastAPI E2E)
-.\.venv\Scripts\python.exe -m pytest -v
+Run the Python test suite:
 
-# Frontend production build
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+Build the frontend for production:
+
+```powershell
 cd frontend
 npm run build
 ```
 
----
+The test suite covers dataset validation, ML/DL models, document processing, authentication, RAG retrieval, API behavior, and end-to-end workflows.
+
+## Dataset & Evaluation
+
+The classification models were trained and evaluated using a synthetic dataset containing **750 fictional documents** across five document categories.
+
+The dataset uses unseen template families for evaluation to reduce direct template leakage.
+
+All reported classification metrics are based on synthetic documents and must not be interpreted as real-world document classification accuracy.
+
+See:
+- [`docs/dataset_research.md`](docs/dataset_research.md)
+- [`data/MANIFEST.md`](data/MANIFEST.md)
+- [`results/model_comparison.md`](results/model_comparison.md)
+
+## Security & Privacy
+
+- User documents are stored locally in private storage.
+- Uploaded files are not committed to the repository.
+- Document and RAG access is restricted by authenticated user ownership.
+- Hosted RAG is disabled by default through `ALLOW_HOSTED_RAG=false`.
+- User documents are not intentionally sent to hosted LLM providers in the default local configuration.
+
+Do not commit `.env` files, private documents, database files, model checkpoints, or generated user data.
 
 ## Current Limitations
 
-- **Synthetic ML Evaluation:** Classification metrics come from `150` synthetic unseen-template documents (`47–124` words) and do not represent real-world scanned-document accuracy.
-- **Local Hardware & Optional Binaries:** CPU-only inference (`google/flan-t5-small`, `all-MiniLM-L6-v2`) is slower on long contexts than hosted LLMs; PostgreSQL and Tesseract OCR are not installed on this workstation (SQLite and mocked `pytesseract` are used in automated tests).
-- **Hosted LLM Mode:** Disabled by default (`ALLOW_HOSTED_RAG=false`) so user documents never leave the local machine.
-- **Deployment:** Docker and Docker Compose are intentionally out of scope for this milestone.
+- **Synthetic evaluation:** Classification metrics do not establish real-world accuracy.
+- **OCR dependency:** Scanned documents and images require a local Tesseract installation.
+- **Local inference:** Embedding and answer generation run on the local machine and may be slower on CPU, especially for longer documents.
+- **Database setup:** SQLite is the default local development option. PostgreSQL requires a separate local installation and configuration.
+- **Deployment:** Docker and Docker Compose are planned as future deployment improvements and are not included in the current milestone.
+
+## Disclaimer
+
+DocuSense AI is an independent portfolio and educational project.
+
+It does not integrate with DigiLocker or any government system and does not perform legal or official document authenticity verification. Metadata reviewed by the user is labeled **Confirmed by You** and should not be interpreted as official verification.
+
+---
+
+**Built as a portfolio project exploring document intelligence, machine learning, secure document management, and locally grounded RAG.**
