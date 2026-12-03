@@ -3,11 +3,13 @@ import {
   AlertTriangle,
   BookOpen,
   Bot,
+  Loader2,
   Send,
   Sparkles,
   User,
 } from "lucide-react";
 import { buildDemoRagResponse, DEMO_RAG_SUGGESTIONS } from "../data/mockData";
+import { askRagDocuments } from "../services/api";
 import GlassCard from "../components/GlassCard";
 
 const INITIAL_MESSAGES = [
@@ -16,47 +18,106 @@ const INITIAL_MESSAGES = [
     role: "assistant",
     grounded: true,
     content:
-      "Ask natural-language questions about the sample vault below. You can scope queries to your entire vault or a single document. Responses here use local demo matching until Day 2 FAISS + Sentence Transformers RAG is connected.",
+      "Ask natural-language questions about your uploaded documents. Queries retrieve page-aware chunks from your personal FAISS index and return answers strictly grounded in your own files with document and page citations.",
     citations: [],
   },
 ];
 
-export default function AskDocuments({ documents, onPreviewDoc }) {
+export default function AskDocuments({
+  documents,
+  onPreviewDoc,
+  backendConnected,
+  currentUser,
+  onOpenAuth,
+}) {
   const [scopeId, setScopeId] = useState("all");
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
+  const [loading, setLoading] = useState(false);
 
-  const handleAsk = (textToAsk) => {
+  const liveRagActive = Boolean(backendConnected && currentUser);
+
+  const handleAsk = async (textToAsk) => {
     const trimmed = textToAsk.trim();
-    if (!trimmed) return;
+    if (!trimmed || loading) return;
 
     const userMessage = {
       id: `u-${Date.now()}`,
       role: "user",
       content: trimmed,
     };
-
-    const result = buildDemoRagResponse(trimmed, scopeId, documents);
-    const assistantMessage = {
-      id: `a-${Date.now() + 1}`,
-      role: "assistant",
-      grounded: result.grounded,
-      content: result.answer,
-      citations: result.citations,
-    };
-
-    setMessages((prev) => [...prev, userMessage, assistantMessage]);
+    setMessages((prev) => [...prev, userMessage]);
     setQuestion("");
+
+    if (!liveRagActive) {
+      const result = buildDemoRagResponse(trimmed, scopeId, documents);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now() + 1}`,
+          role: "assistant",
+          grounded: result.grounded,
+          content: result.answer,
+          citations: result.citations,
+        },
+      ]);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await askRagDocuments({
+        question: trimmed,
+        documentId: scopeId === "all" ? null : scopeId,
+        topK: 4,
+      });
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now() + 1}`,
+          role: "assistant",
+          grounded: res.grounded,
+          content: res.answer,
+          citations: res.citations.map((c) => ({
+            documentId: c.document_id,
+            documentName: c.document_name,
+            page: c.page,
+            snippet: c.snippet,
+            score: c.score,
+          })),
+          modelName: res.model_name,
+        },
+      ]);
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now() + 1}`,
+          role: "assistant",
+          grounded: false,
+          content: `RAG query failed: ${err?.message || "Unexpected error"}`,
+          citations: [],
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold text-white">Ask My Documents</h1>
-            <span className="rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">
-              RAG Demo Mode
+            <span
+              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                liveRagActive
+                  ? "border-emerald-400/35 bg-emerald-500/15 text-emerald-200"
+                  : "border-amber-400/35 bg-amber-500/15 text-amber-200"
+              }`}
+            >
+              {liveRagActive ? "Live FAISS + SentenceTransformers RAG" : "Offline Demo Mode"}
             </span>
           </div>
           <p className="text-sm text-slate-300">
@@ -85,16 +146,28 @@ export default function AskDocuments({ documents, onPreviewDoc }) {
         </div>
       </div>
 
-      {/* Demo Banner */}
-      <GlassCard className="border-amber-400/25 bg-amber-500/10 p-3.5 text-xs text-amber-100 flex items-start gap-2.5">
-        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300 mt-0.5" />
-        <p className="leading-relaxed">
-          <strong>Interactive UI Demo:</strong> Answers below are matched deterministically against
-          local mock records. Full PyTorch embeddings (`all-MiniLM-L6-v2`), FAISS vector retrieval,
-          user isolation, and local Hugging Face answer generation will be integrated in{" "}
-          <strong>Day 2</strong>.
-        </p>
-      </GlassCard>
+      {/* Mode Banner */}
+      {!liveRagActive ? (
+        <GlassCard className="border-amber-400/25 bg-amber-500/10 p-3.5 text-xs text-amber-100 flex flex-wrap items-center justify-between gap-2.5">
+          <span className="inline-flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300 mt-0.5" />
+            <span>
+              {backendConnected
+                ? "Sign in to query your own uploaded documents with real FAISS + Sentence Transformers RAG."
+                : "FastAPI backend is offline — showing deterministic local demo matching."}
+            </span>
+          </span>
+          {backendConnected && onOpenAuth ? (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="rounded-lg border border-amber-400/35 bg-amber-500/20 px-3 py-1 font-semibold text-amber-100 hover:bg-amber-500/30"
+            >
+              Sign In
+            </button>
+          ) : null}
+        </GlassCard>
+      ) : null}
 
       {/* Suggested Questions */}
       <div className="flex flex-wrap gap-2">
@@ -102,8 +175,9 @@ export default function AskDocuments({ documents, onPreviewDoc }) {
           <button
             key={item.label}
             type="button"
+            disabled={loading}
             onClick={() => handleAsk(item.label)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs text-slate-200 transition hover:border-indigo-400/45 hover:bg-indigo-500/20 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs text-slate-200 transition hover:border-indigo-400/45 hover:bg-indigo-500/20 hover:text-white disabled:opacity-50"
           >
             <Sparkles className="h-3 w-3 text-indigo-300 shrink-0" />
             <span>{item.label}</span>
@@ -158,9 +232,16 @@ export default function AskDocuments({ documents, onPreviewDoc }) {
                               >
                                 {cite.documentName}
                               </button>
-                              <span className="rounded-md border border-sky-400/25 bg-sky-500/15 px-2 py-0.5 text-[11px] font-mono text-sky-200">
-                                Page {cite.page}
-                              </span>
+                              <div className="flex items-center gap-1.5">
+                                {typeof cite.score === "number" ? (
+                                  <span className="text-[11px] text-slate-400">
+                                    sim {cite.score.toFixed(2)}
+                                  </span>
+                                ) : null}
+                                <span className="rounded-md border border-sky-400/25 bg-sky-500/15 px-2 py-0.5 text-[11px] font-mono text-sky-200">
+                                  Page {cite.page}
+                                </span>
+                              </div>
                             </div>
                             <p className="text-slate-300/90 leading-relaxed">“{cite.snippet}”</p>
                           </div>
@@ -178,6 +259,13 @@ export default function AskDocuments({ documents, onPreviewDoc }) {
               ) : null}
             </div>
           ))}
+
+          {loading ? (
+            <div className="flex items-center gap-2 text-xs text-slate-300">
+              <Loader2 className="h-4 w-4 animate-spin text-indigo-300" />
+              <span>Searching your documents and generating grounded answer...</span>
+            </div>
+          ) : null}
         </div>
 
         {/* Input Form */}
@@ -197,7 +285,7 @@ export default function AskDocuments({ documents, onPreviewDoc }) {
           />
           <button
             type="submit"
-            disabled={!question.trim()}
+            disabled={!question.trim() || loading}
             className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Send className="h-4 w-4" />

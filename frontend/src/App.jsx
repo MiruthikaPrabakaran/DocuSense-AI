@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import AuthModal from "./components/AuthModal";
 import DeleteConfirmModal from "./components/DeleteConfirmModal";
 import DocumentDetailModal from "./components/DocumentDetailModal";
 import { INITIAL_ACTIVITY, INITIAL_DOCUMENTS } from "./data/mockData";
@@ -12,9 +13,13 @@ import UploadDocuments from "./pages/UploadDocuments";
 import {
   deleteDocumentById,
   fetchActivity,
+  fetchCurrentUser,
   fetchDocumentDetail,
   fetchHealth,
   fetchVaultDocuments,
+  getAuthToken,
+  logoutUser,
+  setAuthToken,
   updateDocumentMetadata,
 } from "./services/api";
 
@@ -26,58 +31,97 @@ export default function App() {
 
   const [backendConnected, setBackendConnected] = useState(false);
   const [healthInfo, setHealthInfo] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [loadingBackend, setLoadingBackend] = useState(true);
   const [backendError, setBackendError] = useState(null);
+
+  const loadUserVault = useCallback(async () => {
+    const [docs, acts] = await Promise.all([fetchVaultDocuments(), fetchActivity()]);
+    setDocuments(docs);
+    setActivity(
+      acts.map((a) => ({
+        id: a.id,
+        action: a.action,
+        documentTitle: a.document_title,
+        category: a.category,
+        timestamp: a.timestamp,
+        detail: a.detail,
+      }))
+    );
+  }, []);
 
   const syncFromBackend = useCallback(async () => {
     setLoadingBackend(true);
     setBackendError(null);
     try {
       const health = await fetchHealth();
-      const [docs, acts] = await Promise.all([fetchVaultDocuments(), fetchActivity()]);
       setHealthInfo(health);
       setBackendConnected(true);
-      setDocuments(docs);
-      setActivity(
-        acts.map((a) => ({
-          id: a.id,
-          action: a.action,
-          documentTitle: a.document_title,
-          category: a.category,
-          timestamp: a.timestamp,
-          detail: a.detail,
-        }))
-      );
+
+      if (getAuthToken()) {
+        try {
+          const user = await fetchCurrentUser();
+          setCurrentUser(user);
+          await loadUserVault();
+        } catch {
+          setAuthToken(null);
+          setCurrentUser(null);
+          setDocuments([]);
+          setActivity([]);
+        }
+      } else {
+        setCurrentUser(null);
+        setDocuments([]);
+        setActivity([]);
+      }
     } catch (err) {
       setBackendConnected(false);
       setHealthInfo(null);
+      setCurrentUser(null);
       setBackendError(err?.message || "Backend API unreachable");
       setDocuments(INITIAL_DOCUMENTS);
       setActivity(INITIAL_ACTIVITY);
     } finally {
       setLoadingBackend(false);
     }
-  }, []);
+  }, [loadUserVault]);
 
   useEffect(() => {
     syncFromBackend();
   }, [syncFromBackend]);
 
+  const handleAuthenticated = async (user) => {
+    setCurrentUser(user);
+    await loadUserVault();
+  };
+
+  const handleLogout = () => {
+    logoutUser();
+    setCurrentUser(null);
+    setPreviewDoc(null);
+    setDeleteTarget(null);
+    if (backendConnected) {
+      setDocuments([]);
+      setActivity([]);
+    }
+  };
+
   const handlePreviewDoc = async (doc) => {
     setPreviewDoc(doc);
-    if (backendConnected && doc.fromBackend && !doc.extractedText) {
+    if (backendConnected && currentUser && doc.fromBackend && !doc.extractedText) {
       try {
         const fullDoc = await fetchDocumentDetail(doc.id);
         setPreviewDoc(fullDoc);
       } catch {
-        // Keep summary preview if detail fetch fails
+        // Keep summary preview
       }
     }
   };
 
   const handleUploadedDoc = async (createdDoc) => {
     setDocuments((prev) => [createdDoc, ...prev.filter((d) => d.id !== createdDoc.id)]);
-    if (backendConnected) {
+    if (backendConnected && currentUser) {
       try {
         const acts = await fetchActivity();
         setActivity(
@@ -97,7 +141,7 @@ export default function App() {
   };
 
   const handleConfirmReview = async (docId) => {
-    if (backendConnected) {
+    if (backendConnected && currentUser) {
       const updated = await updateDocumentMetadata(docId, { confirmed_by_user: true });
       setDocuments((prev) => prev.map((d) => (d.id === docId ? updated : d)));
       setPreviewDoc((prev) => (prev && prev.id === docId ? updated : prev));
@@ -139,7 +183,7 @@ export default function App() {
 
   const handleDeleteDocument = async (docId) => {
     const target = documents.find((d) => d.id === docId);
-    if (backendConnected && target?.fromBackend) {
+    if (backendConnected && currentUser && target?.fromBackend) {
       await deleteDocumentById(docId);
       setDocuments((prev) => prev.filter((d) => d.id !== docId));
       setDeleteTarget(null);
@@ -174,6 +218,9 @@ export default function App() {
               loadingBackend={loadingBackend}
               backendError={backendError}
               healthInfo={healthInfo}
+              currentUser={currentUser}
+              onOpenAuth={() => setAuthModalOpen(true)}
+              onLogout={handleLogout}
               onRetryBackend={syncFromBackend}
             />
           }
@@ -204,7 +251,7 @@ export default function App() {
             path="/upload"
             element={
               <UploadDocuments
-                backendConnected={backendConnected}
+                backendConnected={backendConnected && Boolean(currentUser)}
                 onDocumentUploaded={handleUploadedDoc}
                 onPreviewDoc={handlePreviewDoc}
               />
@@ -213,7 +260,13 @@ export default function App() {
           <Route
             path="/ask"
             element={
-              <AskDocuments documents={documents} onPreviewDoc={handlePreviewDoc} />
+              <AskDocuments
+                documents={documents}
+                onPreviewDoc={handlePreviewDoc}
+                backendConnected={backendConnected}
+                currentUser={currentUser}
+                onOpenAuth={() => setAuthModalOpen(true)}
+              />
             }
           />
           <Route
@@ -230,6 +283,11 @@ export default function App() {
         </Route>
       </Routes>
 
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthenticated={handleAuthenticated}
+      />
       <DocumentDetailModal
         doc={previewDoc}
         onClose={() => setPreviewDoc(null)}

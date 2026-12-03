@@ -1,23 +1,45 @@
 /**
- * FastAPI REST API client for DocuSense AI.
+ * FastAPI REST API client for DocuSense AI (JWT Auth + Vault + Grounded RAG).
  */
 
 const API_ORIGIN = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 const API_BASE = `${API_ORIGIN.replace(/\/+$/, "")}/api`;
+const TOKEN_KEY = "docusense_access_token";
+
+export function getAuthToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setAuthToken(token) {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+}
 
 async function requestJson(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, options);
+  const token = getAuthToken();
+  const headers = new Headers(options.headers || {});
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
     try {
       const payload = await response.json();
       if (payload?.detail) {
-        message = typeof payload.detail === "string" ? payload.detail : JSON.stringify(payload.detail);
+        message =
+          typeof payload.detail === "string" ? payload.detail : JSON.stringify(payload.detail);
       }
     } catch {
       // Ignore non-JSON error body
     }
-    throw new Error(message);
+    const err = new Error(message);
+    err.status = response.status;
+    throw err;
   }
   if (response.status === 204) return null;
   return response.json();
@@ -53,6 +75,34 @@ export function mapApiDocument(doc) {
 
 export async function fetchHealth() {
   return requestJson("/health");
+}
+
+export async function registerUser({ email, fullName, password }) {
+  const data = await requestJson("/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, full_name: fullName, password }),
+  });
+  setAuthToken(data.access_token);
+  return data.user;
+}
+
+export async function loginUser({ email, password }) {
+  const data = await requestJson("/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  setAuthToken(data.access_token);
+  return data.user;
+}
+
+export async function fetchCurrentUser() {
+  return requestJson("/auth/me");
+}
+
+export function logoutUser() {
+  setAuthToken(null);
 }
 
 export async function fetchVaultDocuments(params = {}) {
@@ -99,6 +149,33 @@ export async function fetchActivity(limit = 20) {
   return requestJson(`/activity?limit=${limit}`);
 }
 
-export function getPrivateDocumentFileUrl(docId) {
-  return `${API_BASE}/documents/${encodeURIComponent(docId)}/file`;
+export async function askRagDocuments({ question, documentId = null, topK = 4 }) {
+  return requestJson("/rag/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      question,
+      document_id: documentId,
+      top_k: topK,
+    }),
+  });
+}
+
+export async function openPrivateDocumentFile(docId) {
+  const token = getAuthToken();
+  const headers = new Headers();
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+  const response = await fetch(
+    `${API_BASE}/documents/${encodeURIComponent(docId)}/file`,
+    { headers }
+  );
+  if (!response.ok) {
+    throw new Error(`Unable to open document file (${response.status})`);
+  }
+  const blob = await response.blob();
+  const blobUrl = URL.createObjectURL(blob);
+  window.open(blobUrl, "_blank", "noopener,noreferrer");
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
 }

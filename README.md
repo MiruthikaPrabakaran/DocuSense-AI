@@ -1,68 +1,36 @@
 # DocuSense AI
 
-DocuSense AI is an intelligent document classification, metadata extraction, and personal document vault application featuring smart digital document cards, a FastAPI backend, and a glassmorphism React frontend.
+DocuSense AI is an intelligent document classification, metadata extraction, and personal document vault application featuring smart digital document cards, JWT-authenticated user isolation, grounded Retrieval-Augmented Generation (**"Ask My Documents"**), a FastAPI backend, and a glassmorphism React frontend.
 
 > **Disclaimer:** DocuSense AI is an independent portfolio and educational project. It does **not** integrate with DigiLocker or any government system, and it does **not** perform legal or official document authenticity verification. User-reviewed cards are labeled **"Confirmed by You"**.
+>
+> **Evaluation Caveat:** All document-classification metrics reported in this repository are measured on a **synthetic unseen-template dataset** (`750` fictional documents, `47–124` words each) and are **not** claims of real-world accuracy.
 
 ---
 
-## Project Status (Day 2 Milestone)
+## Implemented Features
 
-### Implemented & Verified
-- **Synthetic Corpus & Validation ([data/MANIFEST.md](data/MANIFEST.md)):** 750 fictional Indian-style documents (`seed=42`) across 40 disjoint template families (`450 train / 150 val / 150 test`), zero-PII placeholder safeguards, and automated dataset validation (`ml/validate_dataset.py`).
-- **Classical ML Suite (`ml/train_classical.py`, `ml/predict.py`, `ml/evaluate.py`):**
-  - TF-IDF + Logistic Regression (`tfidf-logreg-v1.0`, default backend classifier)
-  - TF-IDF + Calibrated Linear SVM (`tfidf-svm-v1.0`)
-  - TF-IDF + Decision Tree (`tfidf-dt-v1.0`)
-  - TF-IDF + `TruncatedSVD` + Linear Discriminant Analysis (`tfidf-svd-lda-v1.0`)
-- **Deep Learning & Transformer Pipelines:**
-  - Custom PyTorch Embedding + Masked Mean/Max Pooling MLP (`ml/train_neural_network.py`) with early stopping and `.pt` checkpointing.
-  - Fine-tuned Hugging Face DistilBERT (`ml/train_distilbert.py`) with truncation logging and overfitting gap tracking.
-  - Cross-model evaluation reports saved in [results/model_comparison.md](results/model_comparison.md).
-- **Document Processing (`document_processing/`):**
-  - Page-aware digital PDF text extraction via **PyMuPDF** (`pymupdf`).
-  - Image (`JPG`/`JPEG`/`PNG`) and scanned-PDF OCR via **Tesseract OCR** (`pytesseract`) when the Tesseract binary is installed locally, with explicit `TesseractUnavailableError` handling when absent.
-  - Plain-text (`.txt`) extraction, upload size/type validation, regex/date metadata parsing (`extractor.py`), identifier masking, and deterministic expiry status calculation.
-- **FastAPI Backend (`backend/app/`):**
-  - Modular monolith exposing `/api/health`, `/api/documents/upload`, `/api/documents`, `/api/documents/{id}`, `/api/documents/{id}/file`, `/api/activity`, `/api/classification/predict`, and `/api/classification/models`.
-  - SQLAlchemy ORM (`DocumentRecord`, `ActivityLog`) compatible with PostgreSQL (`postgresql+psycopg://...`) and configured with a local development SQLite fallback (`sqlite:///./storage/docusense_dev.db`) when PostgreSQL is not installed locally.
-  - Private uploaded files stored outside `frontend/` under `storage/uploads/` (git-ignored).
-  - Explicitly scoped as **`local_single_user`** development mode until authentication is added.
-- **React Frontend Integration (`frontend/`):**
-  - Connected to live FastAPI endpoints for real upload, extraction, classification, vault listing, metadata review ("Confirmed by You"), and deletion, with loading/error states and automatic fallback to clearly labeled demo samples when the backend is offline.
-  - **Ask My Documents** remains explicitly labeled as a **Demo Mode** UI preview.
-
-### Remaining Next Milestones
-1. **RAG Backend ("Ask My Documents"):** Sentence Transformers (`all-MiniLM-L6-v2`), single local FAISS index with pre-generator user/document filtering, calibrated evidence validation & abstention, hardware benchmarking of lightweight Hugging Face generators, and chunk metadata storage.
-2. **External Services Setup (Local/Prod):** Installing PostgreSQL and Tesseract OCR locally (instructions below) and adding JWT multi-user authentication.
-3. **Containerization:** Docker & Docker Compose setup after full-stack + RAG verification.
+- **User Authentication & Document Security (`backend/app/api/auth.py`, `backend/app/core/security.py`):**
+  - Registration and login (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`) using salted `scrypt` password hashing and `HS256` JWT Bearer tokens.
+  - All document, upload, download, delete, classification, activity, and RAG endpoints require authentication and enforce strict owner-level access control (`owner_id == current_user.id`).
+  - Uploaded files are stored privately outside `frontend/` under `storage/uploads/` (git-ignored) and streamed only through authenticated endpoints.
+- **Ask My Documents — Grounded RAG (`rag/` & `backend/app/api/rag.py`):**
+  - Page-aware chunking (`rag/chunker.py`) preserving `document_id`, `owner_id`, `document_name`, and `page_number` in DB (`document_chunks`).
+  - PyTorch-backed embeddings via Sentence Transformers (`sentence-transformers/all-MiniLM-L6-v2`) in `rag/embedder.py`.
+  - Single local FAISS index (`storage/vector_indexes/docusense.faiss`) with pre-search owner/document ID scoping and lifecycle sync on upload and deletion (`rag/retriever.py`, `rag/pipeline.py`).
+  - Calibrated similarity + evidence validation (`rag/validator.py`) that explicitly abstains when evidence is insufficient.
+  - Configurable local Hugging Face answer generator (`google/flan-t5-small` with deterministic extractive fallback) returning document name and page citations.
+- **Document Processing & OCR (`document_processing/`):**
+  - Page-aware digital PDF extraction (`pymupdf`), plain-text extraction, upload validation (type/size), regex/date metadata extraction, identifier masking, and deterministic expiry status calculation.
+  - Scanned-PDF and image (`JPG`/`JPEG`/`PNG`) OCR via Tesseract (`pytesseract`) when Tesseract is installed locally, with explicit error handling when unavailable.
+- **ML & DL Document Classification (`ml/`):**
+  - Trained and evaluated TF-IDF + Logistic Regression (default backend classifier), Calibrated Linear SVM, Decision Tree, `TruncatedSVD` + LDA, custom PyTorch Embedding+MeanMaxPool MLP, and exploratory fine-tuned DistilBERT. Full synthetic test comparison in [results/model_comparison.md](results/model_comparison.md).
+- **Glassmorphism React Frontend (`frontend/`):**
+  - Auth modal (Sign In / Register), Dashboard, Document Vault (search, filters, sorting, masked IDs, preview/confirm/delete), Upload Documents, live Ask My Documents RAG chat (vault vs. single-document scope + citations), and Expiry Tracker.
 
 ---
 
-## Architecture & Folder Structure
-
-```text
-DocuSense AI/
-├── frontend/                  # React + Vite + Tailwind CSS v4 SPA connected to FastAPI
-├── backend/app/               # FastAPI modular monolith (routers, services, ORM, schemas, config)
-├── document_processing/       # PyMuPDF PDF extraction, Tesseract OCR wrapper, regex/date extractors
-├── ml/                        # Preprocessing, validation, classical ML, PyTorch NN, DistilBERT, predict, evaluate
-├── data/
-│   ├── MANIFEST.md            # Dataset source registry, split counts, SHA-256 digests & limitations
-│   ├── synthetic/             # 40 template families & deterministic corpus generator
-│   │   └── generated/         # (git-ignored) synthetic JSONL outputs
-│   └── processed/             # (git-ignored) train.jsonl, val.jsonl, test_synthetic.jsonl
-├── models/                    # Trained joblib / PyTorch / DistilBERT artifacts (git-ignored)
-├── results/                   # Model evaluation JSON & Markdown comparison reports
-├── storage/                   # Private uploaded files & local dev DB (git-ignored)
-├── tests/                     # Pytest suite (data, ML, DL, DistilBERT, OCR, FastAPI E2E)
-├── .env.example               # Environment configuration template (no secrets)
-└── requirements.txt
-```
-
----
-
-## Setup & Local Run Instructions
+## Setup & Run Instructions
 
 ### 1. Python Environment
 ```powershell
@@ -72,38 +40,24 @@ uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
 ```
 
 ### 2. Environment Configuration (`.env`)
-Copy `.env.example` to `.env`:
-- **PostgreSQL (recommended when installed locally):**
-  1. Install PostgreSQL 16 ([postgresql.org/download/windows](https://www.postgresql.org/download/windows/)) and create a `docusense_ai` database.
-  2. Set `DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/docusense_ai` in `.env`.
-- **Local SQLite fallback (default if PostgreSQL is not installed):**
+Copy `.env.example` to `.env` and set a strong `JWT_SECRET_KEY` (at least 32 characters):
+- **PostgreSQL (optional when installed locally):**
+  Set `DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/docusense_ai`.
+- **SQLite local fallback (default):**
   Uses `DATABASE_URL=sqlite:///./storage/docusense_dev.db` automatically.
-- **Tesseract OCR (required for scanned PDFs and JPG/PNG uploads):**
+- **Tesseract OCR (optional for scanned PDFs / images):**
   Install Tesseract for Windows ([UB Mannheim releases](https://github.com/UB-Mannheim/tesseract/wiki)), add it to `PATH`, or set `TESSERACT_CMD` in `.env`.
 
-### 3. ML Training & Evaluation Commands
+### 3. Train Baseline Classifier (Required Before Starting Backend)
 ```powershell
-# Train & evaluate all 4 classical ML models
 .\.venv\Scripts\python.exe -m ml.train_classical --model all
-.\.venv\Scripts\python.exe -m ml.evaluate --model all_classical
-
-# Train custom PyTorch neural network
-.\.venv\Scripts\python.exe -m ml.train_neural_network
-
-# Fine-tune DistilBERT (exploratory baseline on 450 synthetic docs)
-.\.venv\Scripts\python.exe -m ml.train_distilbert --epochs 3 --batch-size 16
-
-# Generate unified comparison across all trained models
-.\.venv\Scripts\python.exe -m ml.evaluate --model all
 ```
 
-### 4. Run Backend + Connected Frontend Locally
+### 4. Start Backend & Frontend
 **Terminal 1 — FastAPI Backend:**
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
 ```
-API docs available at `http://127.0.0.1:8000/docs`.
-
 **Terminal 2 — React Frontend:**
 ```powershell
 cd frontend
@@ -111,9 +65,18 @@ npm install
 npm run dev
 ```
 
-### 5. Tests & Frontend Build
+### 5. Using Authentication & Ask My Documents
+1. Open the React app (`http://localhost:5173`) and click **Sign In / Register** in the sidebar to create an account or sign in.
+2. Go to **Upload Documents** to upload a `PDF`, `TXT`, or image (`JPG`/`PNG`, requires Tesseract). Uploaded documents are automatically extracted, classified, stored privately, and chunk-indexed into FAISS.
+3. Open **Document Vault** to inspect, confirm metadata (**Confirmed by You**), download your stored file, or delete it (which also removes its DB chunks and FAISS vectors).
+4. Open **Ask My Documents**, select **Entire Document Vault** or a specific document, and ask a question to receive a grounded answer with document/page citations—or an explicit abstention if evidence is insufficient.
+
+---
+
+## Testing & Build Verification
+
 ```powershell
-# Complete Python test suite (dataset, classical ML, PyTorch, DistilBERT, OCR, FastAPI E2E)
+# Complete Python test suite (dataset, ML, DL, DistilBERT, OCR, auth, RAG, FastAPI E2E)
 .\.venv\Scripts\python.exe -m pytest -v
 
 # Frontend production build
@@ -123,9 +86,9 @@ npm run build
 
 ---
 
-## Honest Limitations
+## Current Limitations
 
-- **Synthetic Evaluation Scope:** All ML/DL metrics reflect performance on `150` synthetic unseen-template documents (`47–124` words each). Real-world scanned PDF generalization has not yet been benchmarked.
-- **DistilBERT Exploratory Baseline:** Trained on `450` synthetic documents; best checkpoint occurred at epoch 1 before overfitting (`train_macro_f1=1.0` vs lower validation F1 in later epochs).
-- **Single-User Local Mode:** The current FastAPI backend enforces `owner_id="local-dev"` for local development; multi-user JWT authentication is not yet implemented.
-- **Tesseract & PostgreSQL Local Availability:** Neither binary is installed in the current workstation environment, so OCR image tests use mocked `pytesseract` outputs and API tests run against isolated temporary SQLite databases.
+- **Synthetic ML Evaluation:** Classification metrics come from `150` synthetic unseen-template documents (`47–124` words) and do not represent real-world scanned-document accuracy.
+- **Local Hardware & Optional Binaries:** CPU-only inference (`google/flan-t5-small`, `all-MiniLM-L6-v2`) is slower on long contexts than hosted LLMs; PostgreSQL and Tesseract OCR are not installed on this workstation (SQLite and mocked `pytesseract` are used in automated tests).
+- **Hosted LLM Mode:** Disabled by default (`ALLOW_HOSTED_RAG=false`) so user documents never leave the local machine.
+- **Deployment:** Docker and Docker Compose are intentionally out of scope for this milestone.

@@ -8,6 +8,8 @@ import {
   FolderLock,
   LayoutDashboard,
   Loader2,
+  LogIn,
+  LogOut,
   Menu,
   MessageSquareText,
   RefreshCw,
@@ -31,6 +33,9 @@ export default function AppLayout({
   loadingBackend,
   backendError,
   healthInfo,
+  currentUser,
+  onOpenAuth,
+  onLogout,
   onRetryBackend,
 }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -97,7 +102,7 @@ export default function AppLayout({
         <div className="space-y-3">
           {!collapsed ? (
             <div
-              className={`rounded-2xl border p-3.5 text-xs space-y-1.5 ${
+              className={`rounded-2xl border p-3.5 text-xs space-y-2 ${
                 backendConnected
                   ? "border-emerald-400/25 bg-emerald-500/10"
                   : "border-indigo-400/20 bg-indigo-500/10"
@@ -119,16 +124,41 @@ export default function AppLayout({
               </div>
               <p className="leading-relaxed text-slate-300/90">
                 {backendConnected
-                  ? `${documentCount} vault record(s) • DB: ${healthInfo?.database_dialect} • Model: ${
-                      healthInfo?.classifier_version || "unavailable"
-                    }`
-                  : `Showing ${documentCount} fictional sample cards. Start FastAPI for live processing.`}
+                  ? `${documentCount} vault record(s) • DB: ${healthInfo?.database_dialect}`
+                  : `Showing ${documentCount} fictional sample cards.`}
               </p>
+              {backendConnected ? (
+                currentUser ? (
+                  <div className="flex items-center justify-between border-t border-white/10 pt-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-white">{currentUser.full_name}</p>
+                      <p className="truncate text-[11px] text-slate-400">{currentUser.email}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onLogout}
+                      title="Sign out"
+                      className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onOpenAuth}
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-500 px-3 py-1.5 font-semibold text-white hover:bg-indigo-400"
+                  >
+                    <LogIn className="h-3.5 w-3.5" />
+                    Sign In / Register
+                  </button>
+                )
+              ) : null}
             </div>
           ) : null}
           {!collapsed ? (
             <p className="px-1 text-[11px] leading-snug text-slate-500">
-              Independent local single-user app • Not DigiLocker or government verified.
+              Independent app • Not DigiLocker or government verified.
             </p>
           ) : null}
         </div>
@@ -178,10 +208,24 @@ export default function AppLayout({
               </div>
               {renderLinks(false, () => setMobileOpen(false))}
             </div>
-            <p className="text-[11px] text-slate-500">
-              {backendConnected ? "FastAPI Connected" : "Local Demo Fallback"} • Not DigiLocker
-              verified.
-            </p>
+            {backendConnected && !currentUser ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenAuth();
+                }}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-500 px-3 py-2 text-xs font-semibold text-white"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                Sign In / Register
+              </button>
+            ) : (
+              <p className="text-[11px] text-slate-500">
+                {backendConnected ? "FastAPI Connected" : "Local Demo Fallback"} • Not DigiLocker
+                verified.
+              </p>
+            )}
           </aside>
         </div>
       ) : null}
@@ -206,6 +250,20 @@ export default function AppLayout({
                 className="rounded-lg border border-amber-400/35 bg-amber-500/20 px-3 py-1 font-medium text-amber-100 hover:bg-amber-500/30"
               >
                 Retry Connection
+              </button>
+            </div>
+          ) : backendConnected && !currentUser ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-4 py-2.5 text-xs text-indigo-100">
+              <span>
+                FastAPI backend is online. Sign in or create an account to upload, store, and
+                query your own documents.
+              </span>
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="rounded-lg bg-indigo-500 px-3 py-1 font-semibold text-white hover:bg-indigo-400"
+              >
+                Sign In / Register
               </button>
             </div>
           ) : null}

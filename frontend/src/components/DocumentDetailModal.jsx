@@ -1,5 +1,5 @@
 import { BadgeCheck, ExternalLink, FileText, X } from "lucide-react";
-import { getPrivateDocumentFileUrl } from "../services/api";
+import { openPrivateDocumentFile } from "../services/api";
 import { CategoryBadge, ConfirmedBadge, StatusBadge } from "./Badges";
 import GlassCard from "./GlassCard";
 
@@ -110,15 +110,14 @@ export default function DocumentDetailModal({ doc, onClose, onConfirmReview }) {
 
         <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-white/10 pt-3">
           {doc.fromBackend ? (
-            <a
-              href={getPrivateDocumentFileUrl(doc.id)}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={() => openPrivateDocumentFile(doc.id)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-sky-200 transition hover:bg-white/10"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Open Stored File
-            </a>
+            </button>
           ) : null}
           {!doc.confirmedByUser ? (
             <button
