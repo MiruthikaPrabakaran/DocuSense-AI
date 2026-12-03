@@ -111,7 +111,7 @@ export default function AppLayout({
               <div className="flex items-center justify-between gap-1.5 font-semibold text-white">
                 <span className="inline-flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
-                  {backendConnected ? "FastAPI Connected" : "Local Demo Fallback"}
+                  {backendConnected ? "FastAPI Connected" : "Backend Offline"}
                 </span>
                 <button
                   type="button"
@@ -125,7 +125,7 @@ export default function AppLayout({
               <p className="leading-relaxed text-slate-300/90">
                 {backendConnected
                   ? `${documentCount} vault record(s) • DB: ${healthInfo?.database_dialect}`
-                  : `Showing ${documentCount} fictional sample cards.`}
+                  : "Start the backend server to view your vault."}
               </p>
               {backendConnected ? (
                 currentUser ? (
@@ -222,7 +222,7 @@ export default function AppLayout({
               </button>
             ) : (
               <p className="text-[11px] text-slate-500">
-                {backendConnected ? "FastAPI Connected" : "Local Demo Fallback"} • Not DigiLocker
+                {backendConnected ? "FastAPI Connected" : "Backend Offline"} • Not DigiLocker
                 verified.
               </p>
             )}
@@ -242,7 +242,7 @@ export default function AppLayout({
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-100">
               <span className="inline-flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 text-amber-300 shrink-0" />
-                Backend unreachable ({backendError}). Showing local sample vault data.
+                Backend unreachable ({backendError}). Start the FastAPI server to access your vault.
               </span>
               <button
                 type="button"

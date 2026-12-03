@@ -177,7 +177,7 @@ export default function UploadDocuments({
             <p className="font-semibold">
               {backendConnected
                 ? "Connected to FastAPI Processing Pipeline"
-                : "FastAPI Backend Not Detected (Local Demo Fallback)"}
+                : "FastAPI Backend Not Detected"}
             </p>
             <p className="text-slate-200/90 leading-relaxed">
               {backendConnected

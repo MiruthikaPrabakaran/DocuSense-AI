@@ -35,7 +35,7 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
     {
       label: "Total Documents",
       value: totalDocs,
-      sub: "Sample vault records",
+      sub: "Documents in your vault",
       icon: FolderLock,
       tone: "text-indigo-300 bg-indigo-500/15 border-indigo-400/25",
     },
@@ -69,15 +69,14 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5 max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-0.5 text-xs font-medium text-indigo-200">
-              Personal Intelligence Vault • Day 1 UI Prototype
+              Personal Intelligence Vault
             </span>
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Welcome back to DocuSense AI
             </h1>
             <p className="text-sm leading-relaxed text-slate-300">
-              Organize smart digital document cards, track upcoming expiry dates, and explore
-              grounded vault Q&amp;A. Currently displaying clearly fictional sample records until Day
-              2 backend integration.
+              Organize your important documents, track expiry dates, and ask questions across your
+              personal document vault with AI-powered, source-grounded answers.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -196,32 +195,38 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
               <p className="text-xs text-slate-400">Click any row to inspect smart card preview</p>
             </div>
           </div>
-          <div className="divide-y divide-white/10">
-            {recentDocs.map((doc) => (
-              <button
-                key={doc.id}
-                type="button"
-                onClick={() => onPreviewDoc(doc)}
-                className="flex w-full flex-col gap-2 py-3 text-left transition hover:bg-white/[0.03] px-2 rounded-lg sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-indigo-300">
-                    <FileText className="h-4 w-4" />
+          {recentDocs.length === 0 ? (
+            <div className="rounded-xl border border-white/10 bg-slate-950/45 p-6 text-center text-sm text-slate-400">
+              No documents in your vault yet. Upload your first document to get started.
+            </div>
+          ) : (
+            <div className="divide-y divide-white/10">
+              {recentDocs.map((doc) => (
+                <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => onPreviewDoc(doc)}
+                  className="flex w-full flex-col gap-2 py-3 text-left transition hover:bg-white/[0.03] px-2 rounded-lg sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-indigo-300">
+                      <FileText className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-white">{doc.title}</p>
+                      <p className="truncate text-xs text-slate-400">
+                        {doc.filename} • Uploaded {doc.uploadDate}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-white">{doc.title}</p>
-                    <p className="truncate text-xs text-slate-400">
-                      {doc.filename} • Uploaded {doc.uploadDate}
-                    </p>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <CategoryBadge category={doc.category} />
+                    <StatusBadge status={doc.status} />
                   </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <CategoryBadge category={doc.category} />
-                  <StatusBadge status={doc.status} />
-                </div>
-              </button>
-            ))}
-          </div>
+                </button>
+              ))}
+            </div>
+          )}
         </GlassCard>
 
         <GlassCard className="p-6 lg:col-span-5 space-y-4">
@@ -232,21 +237,27 @@ export default function Dashboard({ documents, activity, onPreviewDoc }) {
               <p className="text-xs text-slate-400">Audit trail &amp; user confirmations</p>
             </div>
           </div>
-          <ol className="space-y-3">
-            {activity.map((item) => (
-              <li
-                key={item.id}
-                className="rounded-xl border border-white/10 bg-slate-950/45 p-3.5 space-y-1"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-indigo-200">{item.action}</span>
-                  <span className="text-[11px] text-slate-400">{item.timestamp}</span>
-                </div>
-                <p className="text-sm font-medium text-white">{item.documentTitle}</p>
-                <p className="text-xs text-slate-400">{item.detail}</p>
-              </li>
-            ))}
-          </ol>
+          {activity.length === 0 ? (
+            <div className="rounded-xl border border-white/10 bg-slate-950/45 p-6 text-center text-sm text-slate-400">
+              No recent activity yet.
+            </div>
+          ) : (
+            <ol className="space-y-3">
+              {activity.map((item) => (
+                <li
+                  key={item.id}
+                  className="rounded-xl border border-white/10 bg-slate-950/45 p-3.5 space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-indigo-200">{item.action}</span>
+                    <span className="text-[11px] text-slate-400">{item.timestamp}</span>
+                  </div>
+                  <p className="text-sm font-medium text-white">{item.documentTitle}</p>
+                  <p className="text-xs text-slate-400">{item.detail}</p>
+                </li>
+              ))}
+            </ol>
+          )}
         </GlassCard>
       </section>
     </div>

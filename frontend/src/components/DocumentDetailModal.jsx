@@ -97,7 +97,7 @@ export default function DocumentDetailModal({ doc, onClose, onConfirmReview }) {
         <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              {doc.extractedText ? "Extracted Document Text" : "Extracted Text Preview (Sample)"}
+              {doc.extractedText ? "Extracted Document Text" : "Extracted Text Preview"}
             </span>
             <span className="text-[11px] text-slate-400">
               Not government verified

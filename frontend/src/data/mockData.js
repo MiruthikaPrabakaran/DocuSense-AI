@@ -154,7 +154,7 @@ export const INITIAL_DOCUMENTS = [
       vehicleClass: "LMV, MCWG",
     },
     previewExcerpt:
-      "[DEMO OCR SAMPLE] STATE TRANSPORT & LICENSING AUTHORITY. Licence Number: SYNTH-DL-000106. Valid Till: 18-Dec-2026. Authorised Vehicle Classes: LMV, MCWG.",
+      "[OCR Extract] STATE TRANSPORT & LICENSING AUTHORITY. Licence Number: SYNTH-DL-000106. Valid Till: 18-Dec-2026. Authorised Vehicle Classes: LMV, MCWG.",
   },
   {
     id: "SYNTH-DOC-000107",
@@ -255,7 +255,7 @@ export const INITIAL_DOCUMENTS = [
 export const INITIAL_ACTIVITY = [
   {
     id: "ACT-01",
-    action: "Uploaded & Classified (Sample)",
+    action: "Uploaded & Classified",
     documentTitle: "Savings Account Monthly Statement",
     category: "Banking & Finance",
     timestamp: "2026-11-30 18:40",
@@ -287,7 +287,7 @@ export const INITIAL_ACTIVITY = [
   },
 ];
 
-export const DEMO_RAG_SUGGESTIONS = [
+export const SUGGESTED_QUESTIONS = [
   {
     label: "What is the monthly rent and expiry date in my rental agreement?",
     scope: "all",
@@ -301,7 +301,7 @@ export const DEMO_RAG_SUGGESTIONS = [
     scope: "all",
   },
   {
-    label: "What is my blood group or medical prescription dosage? (Unsupported test)",
+    label: "What is my blood group or medical prescription dosage?",
     scope: "all",
   },
 ];
@@ -402,7 +402,7 @@ export function buildDemoRagResponse(question, scopeId, documents) {
   return {
     grounded: false,
     answer:
-      "I could not find sufficient evidence in the selected documents to answer this question. (Demo abstention: in Day 2, FAISS similarity thresholds and evidence validation will enforce this on real indexed chunks.)",
+      "I could not find sufficient evidence in the selected documents to answer this question.",
     citations: [],
   };
 }

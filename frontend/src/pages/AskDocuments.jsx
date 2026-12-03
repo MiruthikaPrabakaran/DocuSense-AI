@@ -8,7 +8,7 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
-import { buildDemoRagResponse, DEMO_RAG_SUGGESTIONS } from "../data/mockData";
+import { SUGGESTED_QUESTIONS } from "../data/mockData";
 import { askRagDocuments } from "../services/api";
 import GlassCard from "../components/GlassCard";
 
@@ -50,15 +50,16 @@ export default function AskDocuments({
     setQuestion("");
 
     if (!liveRagActive) {
-      const result = buildDemoRagResponse(trimmed, scopeId, documents);
       setMessages((prev) => [
         ...prev,
         {
           id: `a-${Date.now() + 1}`,
           role: "assistant",
-          grounded: result.grounded,
-          content: result.answer,
-          citations: result.citations,
+          grounded: false,
+          content: backendConnected
+            ? "Please sign in to query your personal document vault with FAISS + Sentence Transformers RAG."
+            : "The FastAPI backend is currently offline. Start the backend server and sign in to query your documents.",
+          citations: [],
         },
       ]);
       return;
@@ -117,7 +118,11 @@ export default function AskDocuments({
                   : "border-amber-400/35 bg-amber-500/15 text-amber-200"
               }`}
             >
-              {liveRagActive ? "Live FAISS + SentenceTransformers RAG" : "Offline Demo Mode"}
+              {liveRagActive
+                ? "Live FAISS + SentenceTransformers RAG"
+                : backendConnected
+                  ? "Sign In Required"
+                  : "Backend Offline"}
             </span>
           </div>
           <p className="text-sm text-slate-300">
@@ -154,7 +159,7 @@ export default function AskDocuments({
             <span>
               {backendConnected
                 ? "Sign in to query your own uploaded documents with real FAISS + Sentence Transformers RAG."
-                : "FastAPI backend is offline — showing deterministic local demo matching."}
+                : "FastAPI backend is offline. Start the backend server to query your documents."}
             </span>
           </span>
           {backendConnected && onOpenAuth ? (
@@ -171,7 +176,7 @@ export default function AskDocuments({
 
       {/* Suggested Questions */}
       <div className="flex flex-wrap gap-2">
-        {DEMO_RAG_SUGGESTIONS.map((item) => (
+        {SUGGESTED_QUESTIONS.map((item) => (
           <button
             key={item.label}
             type="button"

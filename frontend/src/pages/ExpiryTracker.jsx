@@ -4,12 +4,13 @@ import { CategoryBadge, StatusBadge } from "../components/Badges";
 import GlassCard from "../components/GlassCard";
 
 const TRACKED_STATUSES = ["All", "Valid", "Expiring Soon", "Expired", "Needs Review"];
-const DEMO_REFERENCE_DATE = new Date("2026-12-01T00:00:00");
 
 function computeDaysLabel(expiryDate) {
   if (!expiryDate) return "No expiry date";
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
   const target = new Date(`${expiryDate}T00:00:00`);
-  const diffDays = Math.round((target - DEMO_REFERENCE_DATE) / (1000 * 60 * 60 * 24));
+  const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
   if (diffDays < 0) return `Expired ${Math.abs(diffDays)} day(s) ago`;
   if (diffDays === 0) return "Expires today";
   return `${diffDays} day(s) remaining`;

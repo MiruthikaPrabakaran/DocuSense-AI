@@ -21,7 +21,7 @@ export default function DeleteConfirmModal({ doc, onCancel, onConfirm }) {
               <h2 id="delete-modal-title" className="text-base font-bold text-white">
                 Delete Document Card?
               </h2>
-              <p className="text-xs text-slate-400">Demo vault removal</p>
+              <p className="text-xs text-slate-400">Vault document removal</p>
             </div>
           </div>
           <button
@@ -38,7 +38,7 @@ export default function DeleteConfirmModal({ doc, onCancel, onConfirm }) {
           Are you sure you want to remove{" "}
           <span className="font-semibold text-white">{doc.title}</span> (
           <span className="font-mono text-xs text-slate-400">{doc.filename}</span>) from
-          your local demo vault?
+          your personal vault?
         </p>
 
         <div className="flex justify-end gap-2.5 pt-2">

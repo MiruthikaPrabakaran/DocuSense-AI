@@ -3,7 +3,6 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AuthModal from "./components/AuthModal";
 import DeleteConfirmModal from "./components/DeleteConfirmModal";
 import DocumentDetailModal from "./components/DocumentDetailModal";
-import { INITIAL_ACTIVITY, INITIAL_DOCUMENTS } from "./data/mockData";
 import AppLayout from "./layouts/AppLayout";
 import AskDocuments from "./pages/AskDocuments";
 import Dashboard from "./pages/Dashboard";
@@ -24,8 +23,8 @@ import {
 } from "./services/api";
 
 export default function App() {
-  const [documents, setDocuments] = useState(INITIAL_DOCUMENTS);
-  const [activity, setActivity] = useState(INITIAL_ACTIVITY);
+  const [documents, setDocuments] = useState([]);
+  const [activity, setActivity] = useState([]);
   const [previewDoc, setPreviewDoc] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
@@ -80,8 +79,8 @@ export default function App() {
       setHealthInfo(null);
       setCurrentUser(null);
       setBackendError(err?.message || "Backend API unreachable");
-      setDocuments(INITIAL_DOCUMENTS);
-      setActivity(INITIAL_ACTIVITY);
+      setDocuments([]);
+      setActivity([]);
     } finally {
       setLoadingBackend(false);
     }
@@ -101,10 +100,8 @@ export default function App() {
     setCurrentUser(null);
     setPreviewDoc(null);
     setDeleteTarget(null);
-    if (backendConnected) {
-      setDocuments([]);
-      setActivity([]);
-    }
+    setDocuments([]);
+    setActivity([]);
   };
 
   const handlePreviewDoc = async (doc) => {
